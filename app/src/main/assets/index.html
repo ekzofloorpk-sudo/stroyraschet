@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-style="glass">
 <head>
 <meta charset="utf-8">
+<script>try{document.documentElement.dataset.style=localStorage.getItem("style")||"glass"}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Калькулятор</title>
-<meta name="claude:search" content="Обычный и инженерный калькуляторы, конвертер единиц, проценты, скидки и НДС, расчёт дат и возраста, электрические расчёты, а также строительные калькуляторы: ламинат, паркет, плитка, краска, обои, стяжка, наливной пол, штукатурка, шпаклёвка, клей, затирка, блоки, гипсокартон, плинтус, сечение кабеля. Тёмное стеклянное оформление с неоновыми акцентами. Разделы переключаются вкладками сверху.">
+<meta name="claude:search" content="Обычный и инженерный калькуляторы, конвертер единиц, проценты, скидки и НДС, расчёт дат и возраста, электрические расчёты, а также строительные калькуляторы: ламинат, паркет, плитка, краска, обои, стяжка, наливной пол, штукатурка, шпаклёвка, клей, затирка, блоки, гипсокартон, плинтус, сечение кабеля. Три стиля оформления на выбор: тёмное стекло с неоном, чертёж и светлый минимализм. Разделы переключаются вкладками сверху.">
 <style>
 :root{--bg:#eef2f6;--grid:rgba(18,35,61,.07);--card:#fff;--line:rgba(18,35,61,.12);--text:#12233d;--sub:#5d6f89;--acc:#1f5eff;--tape:#ffd23f;--ink:#12233d;--key:rgba(18,35,61,.07);color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1f3a;--grid:rgba(255,255,255,.07);--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.14);--text:#eaf1ff;--sub:#8fa6c7;--acc:#6f97ff;--key:rgba(255,255,255,.09);color-scheme:dark}}
@@ -121,56 +122,102 @@ header p{font-weight:600}
 #foot{display:none;justify-content:space-between;align-items:center;margin-top:24px;color:var(--sub);font-size:13px}
 #foot button{border:0;background:none;color:var(--acc);font:inherit;font-weight:600;text-decoration:underline}
 
+#stbtn{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:12px;width:42px;height:42px;font-size:20px;cursor:pointer;flex-shrink:0}
+.stm{display:none;position:absolute;right:0;top:54px;z-index:30;min-width:176px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.stm.on{display:block}
+.stm button{display:block;width:100%;text-align:left;border:0;background:none;color:var(--text);padding:11px 12px;border-radius:10px;font:inherit;font-size:15px}
+.stm button.on{background:var(--key);font-weight:700}
 /* ===== Тёмный стеклянный стиль, неон ===== */
-:root:root:root{--bg:#070b1a;--grid:transparent;--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.14);--text:#eef2ff;--sub:#8b95b8;--acc:#35e0ff;--key:rgba(255,255,255,.07);--n1:#35e0ff;--n2:#a45cff;--n3:#ff4fd8;color-scheme:dark}
-body{background:radial-gradient(620px 420px at 8% -6%,rgba(53,224,255,.24),transparent 70%),radial-gradient(520px 440px at 100% 18%,rgba(164,92,255,.26),transparent 70%),radial-gradient(520px 420px at 25% 108%,rgba(255,79,216,.18),transparent 70%),#070b1a;background-attachment:fixed;min-height:100vh}
-body::before{display:none}
-h1{background:linear-gradient(90deg,#fff,var(--n1) 60%,var(--n2));-webkit-background-clip:text;background-clip:text;color:transparent;font-size:34px}
-h1::before{border:0;width:9px;height:30px;border-radius:6px;background:linear-gradient(var(--n1),var(--n2));box-shadow:0 0 16px var(--n1)}
-header p{color:var(--sub)}
-header::after{height:1px;opacity:.75;background:linear-gradient(90deg,var(--n1),var(--n2),transparent)}
-.tabs{background:linear-gradient(#070b1a 55%,transparent)}
-.tabs button,.chips button{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:999px;box-shadow:none;color:var(--text);backdrop-filter:blur(10px)}
-.tabs button.on,.chips button.on{background:linear-gradient(135deg,var(--n1),var(--n2));color:#04101f;border-color:transparent;box-shadow:0 0 18px rgba(53,224,255,.45);transform:none}
-.card{background:var(--card);border:1px solid var(--line);border-top:1px solid var(--line);border-radius:18px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--g) 30%,transparent),0 10px 26px rgba(0,0,0,.4);backdrop-filter:blur(12px)}
-.card:active{transform:scale(.97);box-shadow:0 0 18px color-mix(in srgb,var(--g) 55%,transparent)}
-.card .ic{border-radius:14px;background:color-mix(in srgb,var(--g) 24%,transparent);border:1px solid color-mix(in srgb,var(--g) 65%,transparent);box-shadow:0 0 14px color-mix(in srgb,var(--g) 45%,transparent)}
-.card b{font-weight:700}
-.back{color:var(--n1)}
-.form{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(12px)}
-.form label{border-bottom:1px solid rgba(255,255,255,.07)}
-.form input,.form select{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);color:var(--text)}
-.form input:focus,.form select:focus{border-color:var(--n1);box-shadow:0 0 0 3px rgba(53,224,255,.22)}
-select option{background:#10162e;color:#eef2ff}
-.tape{background:linear-gradient(135deg,rgba(53,224,255,.17),rgba(164,92,255,.22));color:var(--text);border:1px solid rgba(170,205,255,.3);border-radius:22px;padding:20px 20px 22px;box-shadow:0 0 32px rgba(53,224,255,.16),inset 0 1px 0 rgba(255,255,255,.14);backdrop-filter:blur(14px)}
-.tape::before,.tape::after{display:none}
-.tape small{color:var(--sub);opacity:1}
-.big{background:linear-gradient(90deg,var(--n1),var(--n3));-webkit-background-clip:text;background-clip:text;color:transparent;font-size:56px}
-.big.s{font-size:26px}
-.big span{-webkit-text-fill-color:var(--sub);color:var(--sub)}
-.row{border-top:1px solid rgba(255,255,255,.14)}
-.display{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:22px;box-shadow:0 0 34px rgba(164,92,255,.14),inset 0 1px 0 rgba(255,255,255,.1);backdrop-filter:blur(14px);color:var(--text)}
-.display .hist{color:var(--sub)}
-.display .res{background:linear-gradient(90deg,var(--n1),var(--n3));-webkit-background-clip:text;background-clip:text;color:transparent}
-.display .res.err{background:none;color:#ff6b8b}
-.pad button{background:rgba(255,255,255,.07);color:var(--text);border:1px solid rgba(255,255,255,.13);border-radius:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.1);backdrop-filter:blur(8px)}
-.pad button:active{transform:scale(.94);background:rgba(255,255,255,.15);box-shadow:0 0 14px rgba(53,224,255,.4)}
-.pad .fn{background:rgba(255,255,255,.06);color:var(--n1)}
-.pad .op{background:linear-gradient(135deg,rgba(164,92,255,.6),rgba(53,224,255,.45));color:#fff;border-color:rgba(255,255,255,.26);box-shadow:0 0 14px rgba(164,92,255,.35)}
-.pad .eq{background:linear-gradient(135deg,var(--n1),var(--n2));color:#06101f;border:0;box-shadow:0 0 22px rgba(53,224,255,.5)}
-.pad .clr{color:#ff6b8b}
-.pad .on{background:var(--n1);color:#06101f;box-shadow:0 0 14px rgba(53,224,255,.5)}
-.hbar button,.hp{border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--text);backdrop-filter:blur(10px)}
-.hbar button{border-radius:999px}
-.hp{border-radius:16px}
-.hp #hl button{border-bottom:1px solid rgba(255,255,255,.08);color:var(--text)}
-#foot button{color:var(--n1)}
+:root[data-style="glass"]:root:root{--bg:#070b1a;--grid:transparent;--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.14);--text:#eef2ff;--sub:#8b95b8;--acc:#35e0ff;--key:rgba(255,255,255,.07);--n1:#35e0ff;--n2:#a45cff;--n3:#ff4fd8;color-scheme:dark}
+html[data-style="glass"] body{background:radial-gradient(620px 420px at 8% -6%,rgba(53,224,255,.24),transparent 70%),radial-gradient(520px 440px at 100% 18%,rgba(164,92,255,.26),transparent 70%),radial-gradient(520px 420px at 25% 108%,rgba(255,79,216,.18),transparent 70%),#070b1a;background-attachment:fixed;min-height:100vh}
+html[data-style="glass"] body::before{display:none}
+html[data-style="glass"] h1{background:linear-gradient(90deg,#fff,var(--n1) 60%,var(--n2));-webkit-background-clip:text;background-clip:text;color:transparent;font-size:34px}
+html[data-style="glass"] h1::before{border:0;width:9px;height:30px;border-radius:6px;background:linear-gradient(var(--n1),var(--n2));box-shadow:0 0 16px var(--n1)}
+html[data-style="glass"] header p{color:var(--sub)}
+html[data-style="glass"] header::after{height:1px;opacity:.75;background:linear-gradient(90deg,var(--n1),var(--n2),transparent)}
+html[data-style="glass"] .tabs{background:linear-gradient(#070b1a 55%,transparent)}
+html[data-style="glass"] .tabs button,html[data-style="glass"] .chips button{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:999px;box-shadow:none;color:var(--text);backdrop-filter:blur(10px)}
+html[data-style="glass"] .tabs button.on,html[data-style="glass"] .chips button.on{background:linear-gradient(135deg,var(--n1),var(--n2));color:#04101f;border-color:transparent;box-shadow:0 0 18px rgba(53,224,255,.45);transform:none}
+html[data-style="glass"] .card{background:var(--card);border:1px solid var(--line);border-top:1px solid var(--line);border-radius:18px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--g) 30%,transparent),0 10px 26px rgba(0,0,0,.4);backdrop-filter:blur(12px)}
+html[data-style="glass"] .card:active{transform:scale(.97);box-shadow:0 0 18px color-mix(in srgb,var(--g) 55%,transparent)}
+html[data-style="glass"] .card .ic{border-radius:14px;background:color-mix(in srgb,var(--g) 24%,transparent);border:1px solid color-mix(in srgb,var(--g) 65%,transparent);box-shadow:0 0 14px color-mix(in srgb,var(--g) 45%,transparent)}
+html[data-style="glass"] .card b{font-weight:700}
+html[data-style="glass"] .back{color:var(--n1)}
+html[data-style="glass"] .form{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(12px)}
+html[data-style="glass"] .form label{border-bottom:1px solid rgba(255,255,255,.07)}
+html[data-style="glass"] .form input,html[data-style="glass"] .form select{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);color:var(--text)}
+html[data-style="glass"] .form input:focus,html[data-style="glass"] .form select:focus{border-color:var(--n1);box-shadow:0 0 0 3px rgba(53,224,255,.22)}
+html[data-style="glass"] select option{background:#10162e;color:#eef2ff}
+html[data-style="glass"] .tape{background:linear-gradient(135deg,rgba(53,224,255,.17),rgba(164,92,255,.22));color:var(--text);border:1px solid rgba(170,205,255,.3);border-radius:22px;padding:20px 20px 22px;box-shadow:0 0 32px rgba(53,224,255,.16),inset 0 1px 0 rgba(255,255,255,.14);backdrop-filter:blur(14px)}
+html[data-style="glass"] .tape::before,html[data-style="glass"] .tape::after{display:none}
+html[data-style="glass"] .tape small{color:var(--sub);opacity:1}
+html[data-style="glass"] .big{background:linear-gradient(90deg,var(--n1),var(--n3));-webkit-background-clip:text;background-clip:text;color:transparent;font-size:56px}
+html[data-style="glass"] .big.s{font-size:26px}
+html[data-style="glass"] .big span{-webkit-text-fill-color:var(--sub);color:var(--sub)}
+html[data-style="glass"] .row{border-top:1px solid rgba(255,255,255,.14)}
+html[data-style="glass"] .display{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:22px;box-shadow:0 0 34px rgba(164,92,255,.14),inset 0 1px 0 rgba(255,255,255,.1);backdrop-filter:blur(14px);color:var(--text)}
+html[data-style="glass"] .display .hist{color:var(--sub)}
+html[data-style="glass"] .display .res{background:linear-gradient(90deg,var(--n1),var(--n3));-webkit-background-clip:text;background-clip:text;color:transparent}
+html[data-style="glass"] .display .res.err{background:none;color:#ff6b8b}
+html[data-style="glass"] .pad button{background:rgba(255,255,255,.07);color:var(--text);border:1px solid rgba(255,255,255,.13);border-radius:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.1);backdrop-filter:blur(8px)}
+html[data-style="glass"] .pad button:active{transform:scale(.94);background:rgba(255,255,255,.15);box-shadow:0 0 14px rgba(53,224,255,.4)}
+html[data-style="glass"] .pad .fn{background:rgba(255,255,255,.06);color:var(--n1)}
+html[data-style="glass"] .pad .op{background:linear-gradient(135deg,rgba(164,92,255,.6),rgba(53,224,255,.45));color:#fff;border-color:rgba(255,255,255,.26);box-shadow:0 0 14px rgba(164,92,255,.35)}
+html[data-style="glass"] .pad .eq{background:linear-gradient(135deg,var(--n1),var(--n2));color:#06101f;border:0;box-shadow:0 0 22px rgba(53,224,255,.5)}
+html[data-style="glass"] .pad .clr{color:#ff6b8b}
+html[data-style="glass"] .pad .on{background:var(--n1);color:#06101f;box-shadow:0 0 14px rgba(53,224,255,.5)}
+html[data-style="glass"] .hbar button,html[data-style="glass"] .hp{border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--text);backdrop-filter:blur(10px)}
+html[data-style="glass"] .hbar button{border-radius:999px}
+html[data-style="glass"] .hp{border-radius:16px}
+html[data-style="glass"] .hp #hl button{border-bottom:1px solid rgba(255,255,255,.08);color:var(--text)}
+html[data-style="glass"] #foot button{color:var(--n1)}
+/* ===== Светлый минимализм ===== */
+:root[data-style="minimal"]:root:root{--bg:#f6f7f9;--grid:transparent;--card:#fff;--line:#e6e8ee;--text:#14171f;--sub:#6b7280;--acc:#2563eb;--key:#f0f2f6;color-scheme:light}
+html[data-style="minimal"] body{background:var(--bg)}
+html[data-style="minimal"] body::before{display:none}
+html[data-style="minimal"] h1{font-size:32px;font-weight:800;letter-spacing:-.03em}
+html[data-style="minimal"] h1::before{display:none}
+html[data-style="minimal"] header::after{display:none}
+html[data-style="minimal"] .tabs{background:linear-gradient(var(--bg) 60%,transparent)}
+html[data-style="minimal"] .tabs button,html[data-style="minimal"] .chips button{background:transparent;border:1px solid transparent;border-radius:999px;box-shadow:none;color:var(--sub);font-weight:600}
+html[data-style="minimal"] .tabs button.on,html[data-style="minimal"] .chips button.on{background:var(--text);color:#fff;border-color:var(--text);box-shadow:none;transform:none}
+html[data-style="minimal"] .card{background:#fff;border:1px solid var(--line);border-top:1px solid var(--line);border-radius:16px;box-shadow:0 1px 2px rgba(16,24,40,.05),0 6px 16px rgba(16,24,40,.05)}
+html[data-style="minimal"] .card:active{transform:scale(.98);box-shadow:none}
+html[data-style="minimal"] .card .ic{border:0;border-radius:12px;background:color-mix(in srgb,var(--g) 14%,#fff);box-shadow:none}
+html[data-style="minimal"] .card b{font-weight:600}
+html[data-style="minimal"] .form{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+html[data-style="minimal"] .form label{border-bottom:1px solid #eef0f4}
+html[data-style="minimal"] .form input,html[data-style="minimal"] .form select{background:#f3f4f7;border:1px solid transparent;color:var(--text)}
+html[data-style="minimal"] .form input:focus,html[data-style="minimal"] .form select:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
+html[data-style="minimal"] .tape{background:#fff;color:var(--text);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 1px 2px rgba(16,24,40,.05),0 10px 24px rgba(37,99,235,.08)}
+html[data-style="minimal"] .tape::before,html[data-style="minimal"] .tape::after{display:none}
+html[data-style="minimal"] .tape small{color:var(--sub);opacity:1}
+html[data-style="minimal"] .big{color:var(--acc);font-size:54px}
+html[data-style="minimal"] .big.s{font-size:26px}
+html[data-style="minimal"] .big span{color:var(--sub)}
+html[data-style="minimal"] .row{border-top:1px solid var(--line)}
+html[data-style="minimal"] .display{background:#fff;color:var(--text);border:1px solid var(--line);border-radius:20px;box-shadow:0 1px 2px rgba(16,24,40,.05),0 10px 24px rgba(16,24,40,.06)}
+html[data-style="minimal"] .display .hist{color:var(--sub)}
+html[data-style="minimal"] .display .res{color:var(--acc)}
+html[data-style="minimal"] .display .res.err{color:#dc2626}
+html[data-style="minimal"] .pad button{background:#fff;color:var(--text);border:1px solid var(--line);border-radius:16px;box-shadow:0 1px 2px rgba(16,24,40,.06)}
+html[data-style="minimal"] .pad button:active{transform:scale(.95);background:#f0f2f6;box-shadow:none}
+html[data-style="minimal"] .pad .fn{background:#f0f2f6;color:#475569}
+html[data-style="minimal"] .pad .op{background:#e8effe;color:var(--acc);border-color:#d3e1fd}
+html[data-style="minimal"] .pad .eq{background:var(--acc);color:#fff;border:0;box-shadow:0 6px 16px rgba(37,99,235,.35)}
+html[data-style="minimal"] .pad .clr{color:#dc2626}
+html[data-style="minimal"] .pad .on{background:var(--text);color:#fff}
+html[data-style="minimal"] .hbar button,html[data-style="minimal"] .hp{background:#fff;border:1px solid var(--line);color:var(--text)}
+html[data-style="minimal"] .hbar button{border-radius:999px}
+html[data-style="minimal"] .hp{border-radius:14px}
+html[data-style="minimal"] .hp #hl button{border-bottom:1px solid #eef0f4;color:var(--text)}
+html[data-style="minimal"] #foot button{color:var(--acc)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <div class="app">
-  <header><div><h1>Калькулятор</h1><p>Для дома, стройки и расчётов</p></div></header>
+  <header><div><h1>Калькулятор</h1><p>Для дома, стройки и расчётов</p></div><button id="stbtn" aria-label="Стиль оформления">🎨</button><div class="stm" id="stm"></div></header>
   <nav class="tabs" id="tabs"><button class="on" data-v="basic">Обычный</button><button data-v="home">СтройРасчёт</button><button data-v="eng">Инженерный</button><button data-v="conv">Конвертер единиц</button><button data-v="pct">Проценты, скидки, НДС</button><button data-v="date">Даты</button><button data-v="elec">Электрический</button></nav>
   <div class="view" id="home"><div class="chips" id="chips"></div><div class="grid" id="grid"></div><p class="note">Нормы расхода ориентировочные. Точные значения смотрите на упаковке материала.</p></div>
   <div class="view" id="calc"><button class="back" id="back">‹ Все расчёты</button><h2 id="ct"></h2><div class="form" id="form"></div><div id="out"></div></div>
@@ -340,6 +387,13 @@ function convGo(){const x=parseFloat(q("#cv").value),f=q("#cf").value,t=q("#cto"
 q("#conv").addEventListener("input",convGo);
 q("#conv").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(b){uc=b.dataset.c;convDraw()}});
 convDraw();
+const STY=[["glass","Стекло и неон"],["blueprint","Чертёж"],["minimal","Светлый минимализм"]];
+function bars(){if(!(window.Android&&Android.bars))return;const k=document.documentElement.dataset.style,dk=matchMedia("(prefers-color-scheme: dark)").matches;const m={glass:["#070B1A",0],minimal:["#F6F7F9",1],blueprint:dk?["#0C1F3A",0]:["#EEF2F6",1]}[k]||["#070B1A",0];Android.bars(m[0],!!m[1])}
+function drawSt(){const k=document.documentElement.dataset.style;q("#stm").innerHTML=STY.map(([id,n])=>`<button data-s="${id}" class="${id===k?"on":""}">${n}</button>`).join("")}
+function setStyle(k){document.documentElement.dataset.style=k;try{localStorage.setItem("style",k)}catch(_){}drawSt();bars()}
+q("#stbtn").onclick=()=>{drawSt();q("#stm").classList.toggle("on")};
+q("#stm").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(b){setStyle(b.dataset.s);q("#stm").classList.remove("on")}});
+bars();
 if(window.Android){q("#foot").style.display="flex";q("#ver").textContent="Версия "+Android.version();q("#upd").onclick=()=>Android.check()}
 home();refreshKeys();show();bshow();view("basic");
 </script>

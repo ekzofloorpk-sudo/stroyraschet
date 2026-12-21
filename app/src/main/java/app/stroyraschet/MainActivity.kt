@@ -36,6 +36,23 @@ class MainActivity : AppCompatActivity() {
         fun check() {
             checkUpdate(true)
         }
+
+        // Красит строку статуса и нижнюю панель под стиль оформления
+        @JavascriptInterface
+        fun bars(color: String, light: Boolean) {
+            runOnUiThread {
+                try {
+                    val c = android.graphics.Color.parseColor(color)
+                    window.statusBarColor = c
+                    window.navigationBarColor = c
+                    val ctl = androidx.core.view.WindowCompat.getInsetsController(window, window.decorView)
+                    ctl.isAppearanceLightStatusBars = light
+                    ctl.isAppearanceLightNavigationBars = light
+                    web.setBackgroundColor(c)
+                } catch (e: Exception) {
+                }
+            }
+        }
     }
 
     @SuppressLint("SetJavaScriptEnabled")
