@@ -22,6 +22,7 @@ android {
     signingConfigs {
         create("shared") {
             storeFile = file("shared.keystore")
+            storeType = "pkcs12"
             storePassword = "android"
             keyAlias = "stroyraschet"
             keyPassword = "android"
