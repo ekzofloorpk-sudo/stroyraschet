@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Калькулятор</title>
+<meta name="claude:search" content="Обычный и инженерный калькуляторы, конвертер единиц, проценты, скидки и НДС, расчёт дат и возраста, электрические расчёты, а также строительные калькуляторы: ламинат, паркет, плитка, краска, обои, стяжка, наливной пол, штукатурка, шпаклёвка, клей, затирка, блоки, гипсокартон, плинтус, сечение кабеля. Оформление в стиле чертежа с жёлтой рулеткой для результата. Разделы переключаются вкладками сверху.">
+<style>
+:root{--bg:#eef2f6;--grid:rgba(18,35,61,.07);--card:#fff;--line:rgba(18,35,61,.12);--text:#12233d;--sub:#5d6f89;--acc:#1f5eff;--tape:#ffd23f;--ink:#12233d;--key:rgba(18,35,61,.07);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1f3a;--grid:rgba(255,255,255,.07);--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.14);--text:#eaf1ff;--sub:#8fa6c7;--acc:#6f97ff;--key:rgba(255,255,255,.09);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0c1f3a;--grid:rgba(255,255,255,.07);--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.14);--text:#eaf1ff;--sub:#8fa6c7;--acc:#6f97ff;--key:rgba(255,255,255,.09);color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{background:var(--bg) linear-gradient(var(--grid) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/24px 24px;color:var(--text);font-family:"Golos Text",system-ui,"Segoe UI",sans-serif;display:flex;justify-content:center;font-variant-numeric:tabular-nums}
+.app{width:100%;max-width:460px;padding:18px 16px 28px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:18px}
+h1{margin:0;font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1}
+header p{margin:6px 0 0;color:var(--sub);font-size:14px}
+button{font-family:inherit;cursor:pointer;color:inherit}
+.eng{border:1.5px solid var(--text);background:none;border-radius:12px;padding:10px 13px;font-size:14px;font-weight:600;white-space:nowrap}
+.eng:active{background:var(--text);color:var(--bg)}
+.view{display:none}.view.on{display:block}
+.chips{display:flex;gap:8px;overflow-x:auto;margin-bottom:14px;scrollbar-width:none}
+.chips button{flex-shrink:0;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 15px;font-size:14px}
+.chips button.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{position:relative;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:14px 12px 12px;display:flex;flex-direction:column;gap:8px;min-height:104px;border-top:4px solid var(--g)}
+.card:active{transform:scale(.97)}
+.card .ic{font-size:24px;line-height:1}
+.card b{font-size:15px;font-weight:600;line-height:1.2}
+.card small{color:var(--sub);font-size:12px;margin-top:auto}
+.back{border:0;background:none;font-size:15px;color:var(--acc);padding:4px 0;margin-bottom:6px;font-weight:600}
+h2{margin:0 0 14px;font-size:24px;font-weight:800;letter-spacing:-.01em}
+.form{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 14px}
+.form label{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.form label:last-child{border-bottom:0}
+.form label>div{display:flex;align-items:center;gap:6px}
+.form input,.form select{font:inherit;font-size:17px;font-weight:600;color:var(--text);background:var(--key);border:1.5px solid transparent;border-radius:9px;padding:8px 10px}
+.form input{width:100px;text-align:right}
+.form input:focus,.form select:focus{outline:0;border-color:var(--acc)}
+.form em{font-style:normal;color:var(--sub);font-size:13px;min-width:34px}
+.tape{margin-top:14px;background:var(--tape);color:var(--ink);border-radius:6px 6px 14px 14px;padding:16px 18px 30px;position:relative;box-shadow:0 8px 0 -4px rgba(0,0,0,.18)}
+.tape::after{content:"";position:absolute;left:0;right:0;bottom:0;height:16px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 10px) 0 0/100% 8px no-repeat,repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 50px) 0 0/100% 16px no-repeat}
+.tape small{font-size:14px;font-weight:600;opacity:.75}
+.big{font-size:52px;font-weight:800;letter-spacing:-.03em;line-height:1.05}
+.big span{font-size:20px;font-weight:600;margin-left:6px;letter-spacing:0}
+.row{display:flex;justify-content:space-between;gap:10px;padding:8px 0 0;font-size:15px;border-top:1px solid rgba(18,35,61,.25);margin-top:8px}
+.note{margin:12px 2px 0;color:var(--sub);font-size:13px;line-height:1.45}
+.tape+.note{margin-top:14px}
+.sheet{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,12,25,.55);backdrop-filter:blur(5px);opacity:0;pointer-events:none;transition:opacity .22s}
+.sheet.on{opacity:1;pointer-events:auto}
+.box{width:100%;max-width:460px;background:var(--bg);border-top:1.5px solid var(--text);border-radius:22px 22px 0 0;padding:12px 14px calc(14px + env(safe-area-inset-bottom,0px));transform:translateY(40px);transition:transform .28s}
+.sheet.on .box{transform:none}
+.sh{display:flex;justify-content:space-between;align-items:center;color:var(--sub);font-size:13px;margin-bottom:8px}
+.sh button{border:0;background:none;font-size:22px;color:var(--text)}
+.display{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 16px;text-align:right;margin-bottom:10px;min-height:118px;display:flex;flex-direction:column;justify-content:flex-end}
+.hist{color:var(--sub);font-size:14px;min-height:18px;overflow:hidden;white-space:nowrap}
+.expr{font-size:24px;overflow-x:auto;white-space:nowrap;min-height:32px;scrollbar-width:none}
+.res{font-size:38px;font-weight:600;color:var(--acc);overflow-x:auto;white-space:nowrap;min-height:46px;scrollbar-width:none}
+.res.err{color:#e5484d;font-size:24px}
+.pad{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.pad button{height:46px;border:0;border-radius:11px;background:var(--key);font-size:18px}
+.pad button:active{filter:brightness(1.25);transform:scale(.95)}
+.pad .fn{font-size:15px;color:var(--acc)}
+.pad .op{font-size:22px;background:var(--text);color:var(--bg)}
+.pad .eq{background:var(--tape);color:var(--ink);font-size:24px;font-weight:800}
+.pad .clr{color:#e5484d}
+.pad .on{background:var(--acc);color:#fff}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:0 -16px 16px;padding:6px 16px;scrollbar-width:none;position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(8px)}
+.tabs button{flex-shrink:0;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:9px 13px;font-size:14px;font-weight:600}
+.tabs button.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+.p4{grid-template-columns:repeat(4,1fr);gap:9px}
+.p4 button{height:62px;font-size:24px}
+.big.s{font-size:26px;line-height:1.2;overflow-wrap:anywhere}
+.form input[type=date]{width:auto;text-align:left}
+.form select{max-width:190px}
+.sh{justify-content:center;gap:8px}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(520px 320px at 95% -5%,color-mix(in srgb,var(--tape) 28%,transparent),transparent)}
+header{position:relative;padding-bottom:20px}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:12px;opacity:.5;background:repeating-linear-gradient(90deg,var(--text) 0 1.5px,transparent 1.5px 8px) 0 100%/100% 6px no-repeat,repeating-linear-gradient(90deg,var(--text) 0 2px,transparent 2px 40px) 0 100%/100% 12px no-repeat}
+h1{font-size:36px;letter-spacing:-.035em;display:flex;align-items:center;gap:11px}
+h1::before{content:"";width:14px;height:32px;border-radius:3px;border:1.5px solid var(--text);background:repeating-linear-gradient(135deg,var(--tape) 0 6px,var(--ink) 6px 12px)}
+header p{font-weight:600}
+.tabs{padding:6px 16px 10px}
+.tabs button{background:transparent;color:var(--text);border:1.5px solid var(--text);border-radius:10px;box-shadow:2px 2px 0 var(--text);padding:9px 13px}
+.tabs button.on{background:var(--tape);color:var(--ink);box-shadow:none;transform:translate(2px,2px)}
+.chips{padding:2px 2px 8px}
+.chips button{border:1.5px solid var(--text);background:transparent;border-radius:10px}
+.chips button.on{background:var(--text);color:var(--bg)}
+.card{border:1.5px solid var(--text);border-top:6px solid var(--g);border-radius:12px;box-shadow:3px 3px 0 var(--text);transition:transform .08s,box-shadow .08s}
+.card:active{transform:translate(3px,3px);box-shadow:none}
+.card .ic{width:44px;height:44px;display:grid;place-items:center;border-radius:10px;font-size:22px;background:color-mix(in srgb,var(--g) 20%,transparent);border:1.5px solid var(--g)}
+.card b{font-size:15px;font-weight:800}
+.form{border:1.5px solid var(--text);border-radius:12px;box-shadow:3px 3px 0 var(--text)}
+.form input,.form select{border:1.5px solid var(--line);border-radius:8px}
+.display{background:#0a1626;color:#eaf1ff;border:1.5px solid var(--text);border-radius:12px;box-shadow:3px 3px 0 var(--text);min-height:150px;padding:12px 18px}
+.display .hist{color:#7f93b3}
+.display .res{color:#ffd23f;font-size:46px;font-weight:800;letter-spacing:-.02em}
+.display .res.err{color:#ff6b6b;font-size:26px}
+.pad button{background:var(--card);color:var(--text);border:1.5px solid var(--text);border-radius:12px;box-shadow:0 3px 0 var(--text);font-weight:600;transition:transform .06s,box-shadow .06s}
+.pad button:active{transform:translateY(3px);box-shadow:0 0 0 var(--text);filter:none}
+.pad .fn{background:var(--key);color:var(--text)}
+.pad .op{background:var(--acc);color:#fff;border-color:var(--text)}
+.pad .eq{background:var(--tape);color:var(--ink);font-weight:800}
+.pad .clr{color:#e5484d}
+.pad .on{background:var(--text);color:var(--bg)}
+.p4 button{height:64px;font-size:26px}
+.tape{border:1.5px solid var(--ink);border-radius:8px 8px 16px 16px;padding-top:26px;box-shadow:4px 4px 0 var(--text)}
+.tape::before{content:"";position:absolute;left:0;right:0;top:0;height:9px;border-radius:6px 6px 0 0;background:repeating-linear-gradient(135deg,var(--ink) 0 8px,transparent 8px 16px)}
+.big{font-size:58px}.big.s{font-size:26px}
+.view.on{animation:up .3s ease both}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header><div><h1>Калькулятор</h1><p>Для дома, стройки и расчётов</p></div></header>
+  <nav class="tabs" id="tabs"><button class="on" data-v="basic">Обычный</button><button data-v="home">СтройРасчёт</button><button data-v="eng">Инженерный</button><button data-v="conv">Конвертер единиц</button><button data-v="pct">Проценты, скидки, НДС</button><button data-v="date">Даты</button><button data-v="elec">Электрический</button></nav>
+  <div class="view" id="home"><div class="chips" id="chips"></div><div class="grid" id="grid"></div><p class="note">Нормы расхода ориентировочные. Точные значения смотрите на упаковке материала.</p></div>
+  <div class="view" id="calc"><button class="back" id="back">‹ Все расчёты</button><h2 id="ct"></h2><div class="form" id="form"></div><div id="out"></div></div>
+  <div class="view on" id="basic"><div class="display"><div class="hist" id="bh"></div><div class="expr" id="be"></div><div class="res" id="br">0</div></div><div class="pad p4" id="bp"></div></div>
+  <div class="view" id="conv"></div><div class="view" id="pct"></div><div class="view" id="date"></div><div class="view" id="elec"></div>
+  <div class="view" id="eng">
+  <div class="sh"><span id="mode">DEG</span><span>Инженерный калькулятор</span></div>
+  <div class="display"><div class="hist" id="hist"></div><div class="expr" id="expr"></div><div class="res" id="res">0</div></div>
+  <div class="pad" id="pad"></div>
+</div></div>
+<script>
+const q=s=>document.querySelector(s);
+const f2=x=>{if(!isFinite(x))throw 0;return String(Math.round(x*100)/100).replace(".",",")};
+const wf="L|Длина комнаты|5|м,W|Ширина комнаты|4|м,H|Высота стен|2.7|м,o|Окна и двери|6|м²";
+const wa=v=>2*(v.L+v.W)*v.H-v.o;
+const G=["Все","Полы","Стены","Основание","Прочее"],GC={"Полы":"#1f5eff","Стены":"#12a594","Основание":"#f08a24","Прочее":"#8e4ec6"};
+const C=[
+{n:"Ламинат, паркет, кварцвинил",i:"🪵",g:"Полы",f:"L|Длина комнаты|5|м,W|Ширина комнаты|4|м,bl|Длина доски|1200|мм,bw|Ширина доски|190|мм,t|Укладка|Прямая=7;Диагональ=15;Ёлочка=20|",t:"Запас: 7 % при прямой укладке, 15 % по диагонали, 20 % ёлочкой.",c:v=>{const a=v.L*v.W,s=v.bl*v.bw/1e6,n=Math.ceil(a/s*(1+v.t/100));return[["Досок",n,"шт"],["Площадь пола",a,"м²"],["Закупить площадью",n*s,"м²"]]}},
+{n:"Плитка",i:"🔲",g:"Полы",f:"L|Длина|3|м,W|Ширина|2.5|м,tw|Ширина плитки|30|см,th|Длина плитки|60|см,pk|В упаковке|4|шт,r|Запас|10|%",c:v=>{const a=v.L*v.W,n=Math.ceil(a/(v.tw*v.th/1e4)*(1+v.r/100));return[["Плиток",n,"шт"],["Упаковок",Math.ceil(n/v.pk),"шт"],["Площадь",a,"м²"]]}},
+{n:"Плиточный клей",i:"🪣",g:"Полы",f:"a|Площадь|12|м²,T|Слой клея|5|мм,k|Расход|1.5|кг/м²/мм,bag|Мешок|25|кг",c:v=>{const kg=v.a*v.T*v.k;return[["Клея",kg,"кг"],["Мешков",Math.ceil(kg/v.bag),"шт"]]}},
+{n:"Затирка для швов",i:"➖",g:"Полы",f:"a|Площадь|12|м²,A|Длина плитки|600|мм,B|Ширина плитки|300|мм,C|Толщина плитки|9|мм,D|Ширина шва|3|мм",t:"Формула: (A+B)/(A×B) × C × D × 1,6 кг на м².",c:v=>{const kg=v.a*(v.A+v.B)/(v.A*v.B)*v.C*v.D*1.6;return[["Затирки",kg,"кг"],["Упаковок по 2 кг",Math.ceil(kg/2),"шт"]]}},
+{n:"Плинтус",i:"📏",g:"Полы",f:"L|Длина комнаты|5|м,W|Ширина комнаты|4|м,d|Дверные проёмы|1.8|м,pl|Длина планки|2.5|м",c:v=>{const p=2*(v.L+v.W)-v.d;return[["Планок",Math.ceil(p/v.pl*1.05),"шт"],["Периметр без дверей",p,"м"]]}},
+{n:"Краска",i:"🎨",g:"Стены",f:wf+",n|Слоёв|2|шт,k|Расход краски|8|м²/л",c:v=>{const a=wa(v),l=a*v.n/v.k;return[["Краски",l,"л"],["Банок по 2,5 л",Math.ceil(l/2.5),"шт"],["Площадь стен",a,"м²"]]}},
+{n:"Обои",i:"🧻",g:"Стены",f:"L|Длина комнаты|5|м,W|Ширина комнаты|4|м,H|Высота стен|2.7|м,rl|Длина рулона|10.05|м,rw|Ширина рулона|0.53|м",c:v=>{const s=Math.ceil(2*(v.L+v.W)/v.rw),p=Math.floor(v.rl/v.H);if(p<1)throw 0;return[["Рулонов",Math.ceil(s/p),"шт"],["Полос всего",s,"шт"],["Полос из рулона",p,"шт"]]}},
+{n:"Штукатурка",i:"🧱",g:"Стены",f:wf+",T|Толщина слоя|15|мм,k|Расход|8.5|кг/м² на см,bag|Мешок|30|кг",c:v=>{const a=wa(v),kg=a*v.T/10*v.k;return[["Смеси",kg,"кг"],["Мешков",Math.ceil(kg/v.bag),"шт"],["Площадь стен",a,"м²"]]}},
+{n:"Шпаклёвка",i:"🪠",g:"Стены",f:wf+",n|Слоёв|2|шт,k|Расход на слой|1.2|кг/м²,bag|Мешок|25|кг",c:v=>{const a=wa(v),kg=a*v.n*v.k;return[["Шпаклёвки",kg,"кг"],["Мешков",Math.ceil(kg/v.bag),"шт"]]}},
+{n:"Грунтовка",i:"💧",g:"Стены",f:wf+",n|Слоёв|1|шт,k|Расход|0.15|л/м²",c:v=>{const l=wa(v)*v.n*v.k;return[["Грунтовки",l,"л"],["Канистр по 10 л",Math.ceil(l/10),"шт"]]}},
+{n:"Гипсокартон",i:"⬜",g:"Стены",f:wf+",r|Запас|10|%",t:"Лист 1200×2500 мм, площадь 3 м².",c:v=>{const s=Math.ceil(wa(v)/3*(1+v.r/100));return[["Листов",s,"шт"],["Саморезов, примерно",s*25,"шт"]]}},
+{n:"Кирпич и блоки",i:"🧱",g:"Стены",f:"L|Длина стены|6|м,H|Высота стены|2.7|м,o|Проёмы|3|м²,bl|Длина блока|390|мм,bh|Высота блока|190|мм,r|Запас|5|%",t:"Шов принят 10 мм.",c:v=>{const a=v.L*v.H-v.o,n=Math.ceil(a*1e6/((v.bl+10)*(v.bh+10))*(1+v.r/100));return[["Блоков",n,"шт"],["Площадь кладки",a,"м²"]]}},
+{n:"Стяжка и бетон",i:"🏗️",g:"Основание",f:"L|Длина|6|м,W|Ширина|4|м,T|Толщина|10|см,r|Запас|5|%",t:"Плотность смеси принята 2000 кг/м³, бетона 2,4 т/м³.",c:v=>{const m=v.L*v.W*v.T/100*(1+v.r/100);return[["Объём",m,"м³"],["Пескобетона, мешков 50 кг",Math.ceil(m*2000/50),"шт"],["Масса бетона",m*2.4,"т"]]}},
+{n:"Наливной пол",i:"🌊",g:"Основание",f:"a|Площадь|20|м²,T|Толщина слоя|10|мм,k|Расход|1.6|кг/м²/мм,bag|Мешок|25|кг",c:v=>{const kg=v.a*v.T*v.k;return[["Смеси",kg,"кг"],["Мешков",Math.ceil(kg/v.bag),"шт"]]}},
+{n:"Площадь комнаты",i:"📐",g:"Прочее",f:"L|Длина|5|м,W|Ширина|4|м,H|Высота|2.7|м,o|Окна и двери|6|м²",c:v=>[["Площадь пола",v.L*v.W,"м²"],["Площадь стен",wa(v),"м²"],["Периметр",2*(v.L+v.W),"м"],["Объём",v.L*v.W*v.H,"м³"]]},
+{n:"Сечение кабеля",i:"⚡",g:"Прочее",f:"P|Мощность|3500|Вт,s|Сеть|Однофазная=230;Трёхфазная=380|",t:"Медный кабель, прокладка в стене. Ориентировочный подбор, для проекта нужен электрик.",c:v=>{const I=v.s==230?v.P/230:v.P/(Math.sqrt(3)*380*.95),S=[[1.5,19],[2.5,27],[4,38],[6,46],[10,70],[16,85]].find(x=>x[1]>=I),A=[10,16,20,25,32,40,50,63].find(x=>x>=I);if(!S||!A)throw 0;return[["Сечение жилы",S[0],"мм²"],["Ток",I,"А"],["Автомат не ниже",A,"А"]]}}
+];
+let grp="Все",cur=null;
+function home(){q("#chips").innerHTML=G.map(g=>`<button class="${g===grp?"on":""}" data-g="${g}">${g}</button>`).join("");
+ q("#grid").innerHTML=C.map((c,k)=>[c,k]).filter(([c])=>grp==="Все"||c.g===grp).map(([c,k])=>`<button class="card" data-k="${k}" style="--g:${GC[c.g]}"><span class="ic">${c.i}</span><b>${c.n}</b><small>${c.g}</small></button>`).join("")}
+function view(id){["basic","home","calc","eng","conv","pct","date","elec"].forEach(x=>q("#"+x).classList.toggle("on",x===id));document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v===(id==="calc"?"home":id)));scrollTo(0,0)}
+function openC(k){cur=C[k];q("#ct").textContent=cur.n;
+ q("#form").innerHTML=cur.f.split(",").map(s=>{const[id,l,d,u]=s.split("|");return `<label><span>${l}</span>`+(d.includes("=")?`<select id="i_${id}">${d.split(";").map(o=>{const[a,b]=o.split("=");return `<option value="${b}">${a}</option>`}).join("")}</select>`:`<div><input id="i_${id}" type="number" inputmode="decimal" step="any" value="${d}"><em>${u}</em></div>`)+`</label>`}).join("");
+ view("calc");run()}
+function run(){const v={};let ok=1;cur.f.split(",").forEach(s=>{const id=s.split("|")[0],x=parseFloat(q("#i_"+id).value);if(!(x>=0))ok=0;v[id]=x});
+ const o=q("#out"),n=cur.t?`<p class="note">${cur.t}</p>`:"";
+ try{if(!ok)throw 0;const r=cur.c(v);o.innerHTML=`<div class="tape"><small>${r[0][0]}</small><div class="big">${f2(r[0][1])}<span>${r[0][2]}</span></div>`+r.slice(1).map(([l,x,u])=>`<div class="row"><span>${l}</span><b>${f2(x)} ${u}</b></div>`).join("")+`</div>`+n}
+ catch(_){o.innerHTML='<p class="note">Заполните все поля неотрицательными числами. Если ошибка осталась, проверьте размеры: возможно, они не сочетаются.</p>'}}
+q("#chips").addEventListener("click",e=>{const b=e.target.closest("[data-g]");if(b){grp=b.dataset.g;home()}});
+q("#grid").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(b)openC(+b.dataset.k)});
+q("#form").addEventListener("input",run);
+q("#back").onclick=()=>view("home");
+// --- инженерный калькулятор ---
+const S={expr:"",ans:0,deg:true,second:false,justEq:false};
+const keys=[["2nd","fn","2nd"],["DEG","fn","deg"],["Ans","fn","Ans"],["⌫","fn clr","del"],["AC","fn clr","ac"],
+["sin","fn","f:sin"],["cos","fn","f:cos"],["tan","fn","f:tan"],["ln","fn","f:ln"],["log","fn","f:log"],
+["√","fn","f:sqrt"],["x²","fn","sq"],["xʸ","fn","^"],["(","fn","("],[")","fn",")"],
+["7","","7"],["8","","8"],["9","","9"],["÷","op","÷"],["n!","fn","!"],
+["4","","4"],["5","","5"],["6","","6"],["×","op","×"],["1/x","fn","inv"],
+["1","","1"],["2","","2"],["3","","3"],["−","op","−"],["π","fn","π"],
+["0","","0"],[".","","."],["e","fn","e"],["+","op","+"],["=","eq","="]];
+const alt={"f:sin":["sin⁻¹","f:asin"],"f:cos":["cos⁻¹","f:acos"],"f:tan":["tan⁻¹","f:atan"],"f:ln":["eˣ","f:exp"],"f:log":["10ˣ","pow10"],"f:sqrt":["∛","f:cbrt"],"sq":["x³","cube"]};
+const pad=q("#pad");
+keys.forEach(([l,c,k])=>{const b=document.createElement("button");b.textContent=l;b.className=c;b.dataset.k=k;b.dataset.l=l;pad.appendChild(b)});
+function refreshKeys(){pad.querySelectorAll("button").forEach(b=>{const k=b.dataset.k;if(k==="2nd")b.classList.toggle("on",S.second);if(alt[k])b.textContent=S.second?alt[k][0]:b.dataset.l;if(k==="deg")b.textContent=S.deg?"DEG":"RAD"});q("#mode").textContent=S.deg?"DEG":"RAD"}
+function tokenize(s){return s.replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-").match(/\d+\.?\d*|\.\d+|[a-zA-Zπ]+|[-+*\/^()!%]/g)||[]}
+function fact(n){if(n<0||n!==Math.floor(n)||n>170)throw 0;let r=1;for(let i=2;i<=n;i++)r*=i;return r}
+function calc(src){const t=tokenize(src);let p=0,open=0;t.forEach(x=>{if(x==="(")open++;if(x===")")open--});while(open-- >0)t.push(")");
+ const toR=x=>S.deg?x*Math.PI/180:x,fromR=x=>S.deg?x*180/Math.PI:x;
+ const F={sin:x=>Math.sin(toR(x)),cos:x=>Math.cos(toR(x)),tan:x=>Math.tan(toR(x)),asin:x=>fromR(Math.asin(x)),acos:x=>fromR(Math.acos(x)),atan:x=>fromR(Math.atan(x)),ln:Math.log,log:Math.log10,sqrt:Math.sqrt,cbrt:Math.cbrt,exp:Math.exp};
+ const peek=()=>t[p],next=()=>t[p++];
+ function expr(){let v=term();while(peek()==="+"||peek()==="-"){const o=next(),r=term();v=o==="+"?v+r:v-r}return v}
+ function term(){let v=unary();for(;;){const k=peek();if(k==="*"||k==="/"){next();const r=unary();v=k==="*"?v*r:v/r}else if(k&&/^[\d.a-zA-Zπ(]/.test(k))v*=unary();else break}return v}
+ function unary(){if(peek()==="-"){next();return -unary()}if(peek()==="+"){next();return unary()}return power()}
+ function power(){const b=post();if(peek()==="^"){next();return Math.pow(b,unary())}return b}
+ function post(){let v=prim();for(;;){if(peek()==="!"){next();v=fact(v)}else if(peek()==="%"){next();v/=100}else break}return v}
+ function prim(){const k=next();if(k===undefined)throw 0;
+  if(/^[\d.]/.test(k)){const n=parseFloat(k);if(isNaN(n))throw 0;return n}
+  if(k==="π")return Math.PI;if(k==="e")return Math.E;if(k==="Ans")return S.ans;
+  if(k==="("){const v=expr();if(next()!==")")throw 0;return v}
+  if(F[k]){if(next()!=="(")throw 0;const v=expr();if(next()!==")")throw 0;return F[k](v)}
+  throw 0}
+ const v=expr();if(p<t.length||!isFinite(v))throw 0;return v}
+function fmt(v){if(Math.abs(v)<1e-12)return "0";const s=Number(v.toPrecision(12)),a=Math.abs(s);
+ if(a>=1e12||a<1e-6)return s.toExponential(8).replace(/\.?0+e/,"e").replace("e+","×10^").replace("e-","×10^-");return String(s).replace(".",",")}
+const $e=q("#expr"),$r=q("#res"),$h=q("#hist");
+function show(){$e.textContent=S.expr;$e.scrollLeft=$e.scrollWidth;$r.classList.remove("err");if(!S.expr){$r.textContent="0";return}try{$r.textContent=fmt(calc(S.expr))}catch(_){$r.textContent=""}}
+function add(s){if(S.justEq){if(/^[\d.π(]|^[a-z]/.test(s)||s==="e"||s==="Ans")S.expr="";S.justEq=false}S.expr+=s;show()}
+function press(k){
+ if(k==="2nd"){S.second=!S.second;refreshKeys();return}
+ if(S.second&&alt[k]){k=alt[k][1];S.second=false;refreshKeys()}
+ if(k==="deg"){S.deg=!S.deg;refreshKeys();show();return}
+ if(k==="ac"){S.expr="";$h.textContent="";S.justEq=false;show();return}
+ if(k==="del"){S.expr=S.expr.replace(/(sin|cos|tan|asin|acos|atan|ln|log|sqrt|cbrt|exp)\($|Ans$|.$/u,"");show();return}
+ if(k==="="){if(!S.expr)return;try{const v=calc(S.expr);$h.textContent=S.expr+" =";S.ans=v;S.expr=fmt(v).replace(",",".").replace("×10^","e");$r.textContent=fmt(v);$e.textContent=S.expr;S.justEq=true;$r.classList.remove("err")}catch(_){$r.textContent="Ошибка";$r.classList.add("err")}return}
+ if(k==="sq"){add("^2");return}if(k==="cube"){add("^3");return}
+ if(k==="inv"){S.justEq=false;S.expr="1/("+S.expr+")";show();return}
+ if(k==="pow10"){add("10^(");return}
+ if(k.startsWith("f:")){add(k.slice(2)+"(");return}
+ add(k)}
+pad.addEventListener("click",e=>{const b=e.target.closest("button");if(b)press(b.dataset.k)});
+q("#tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)view(b.dataset.v)});
+document.addEventListener("keydown",e=>{if(!q("#eng").classList.contains("on"))return;const m={"*":"×","/":"÷","-":"−"},k=e.key;
+ if(/^[\d.+()^!]$/.test(k))press(k);else if(m[k])press(m[k]);else if(k==="Enter"||k==="=")press("=");else if(k==="Backspace")press("del");});
+// --- обычный калькулятор ---
+const B2={e:"",eq:0};
+[["AC","fn clr","ac"],["⌫","fn","del"],["%","fn","%"],["÷","op","÷"],["7","","7"],["8","","8"],["9","","9"],["×","op","×"],["4","","4"],["5","","5"],["6","","6"],["−","op","−"],["1","","1"],["2","","2"],["3","","3"],["+","op","+"],["±","fn","±"],["0","","0"],[",","","."],["=","eq","="]].forEach(([l,c,k])=>{const b=document.createElement("button");b.textContent=l;b.className=c;b.dataset.k=k;q("#bp").appendChild(b)});
+function bshow(){q("#be").textContent=B2.e;const r=q("#br");r.classList.remove("err");if(!B2.e){r.textContent="0";return}try{r.textContent=fmt(calc(B2.e))}catch(_){r.textContent=""}}
+function bpress(k){
+ if(k==="ac"){B2.e="";q("#bh").textContent="";B2.eq=0}
+ else if(k==="del")B2.e=B2.e.slice(0,-1);
+ else if(k==="="){if(!B2.e)return;try{const v=calc(B2.e);q("#bh").textContent=B2.e+" =";S.ans=v;B2.e=fmt(v).replace(",",".");B2.eq=1}catch(_){const r=q("#br");r.textContent="Ошибка";r.classList.add("err");return}}
+ else if(k==="±"){B2.e=B2.e.startsWith("−(")&&B2.e.endsWith(")")?B2.e.slice(2,-1):B2.e?"−("+B2.e+")":""}
+ else{if(B2.eq&&/[\d.]/.test(k))B2.e="";B2.eq=0;B2.e+=k}
+ bshow()}
+q("#bp").addEventListener("click",e=>{const b=e.target.closest("button");if(b)bpress(b.dataset.k)});
+// --- общие инструменты ---
+const today=new Date().toISOString().slice(0,10),fv=x=>typeof x==="string"?x:f2(x),D=ms=>new Date(ms).toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});
+function fh(f){return f.split(",").map(s=>{const[id,l,d,u]=s.split("|");let c;
+ if(d[0]==="@")c=`<input data-id="${id}" type="date" value="${d==="@today"?today:d.slice(1)}">`;
+ else if(d.includes("="))c=`<select data-id="${id}">${d.split(";").map(o=>{const[a,b]=o.split("=");return `<option value="${b}">${a}</option>`}).join("")}</select>`;
+ else c=`<input data-id="${id}" type="number" inputmode="decimal" step="any" value="${d}"><em>${u}</em>`;
+ return `<label><span>${l}</span><div>${c}</div></label>`}).join("")}
+function tape(a){return `<div class="tape"><small>${a[0][0]}</small><div class="big${typeof a[0][1]==="string"?" s":""}">${fv(a[0][1])}<span>${a[0][2]}</span></div>`+a.slice(1).map(([l,x,u])=>`<div class="row"><span>${l}</span><b>${fv(x)} ${u}</b></div>`).join("")+`</div>`}
+function Tool(id,defs){const r=q("#"+id);let cur=defs[0];
+ const draw=()=>{r.innerHTML='<div class="chips">'+defs.map((d,k)=>`<button data-k="${k}" class="${d===cur?"on":""}">${d.n}</button>`).join("")+'</div><div class="form">'+fh(cur.f)+'</div><div class="o"></div>';go()};
+ const go=()=>{const v={};let ok=1;r.querySelectorAll("[data-id]").forEach(e=>{const x=e.type==="date"?Date.parse(e.value):parseFloat(e.value);if(isNaN(x)||(e.type==="number"&&x<0))ok=0;v[e.dataset.id]=x});
+  const o=r.querySelector(".o");try{if(!ok)throw 0;o.innerHTML=tape(cur.c(v))+(cur.t?`<p class="note">${cur.t}</p>`:"")}catch(_){o.innerHTML='<p class="note">Проверьте введённые значения.</p>'}};
+ r.addEventListener("input",go);
+ r.addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(b){cur=defs[b.dataset.k];draw()}});draw()}
+Tool("pct",[
+{n:"Процент от числа",f:"x|Число|1000||,p|Процент|15|%",c:v=>[["Процент от числа",v.x*v.p/100,""],["Число плюс процент",v.x*(1+v.p/100),""],["Число минус процент",v.x*(1-v.p/100),""]]},
+{n:"Сколько это в %",f:"a|Часть|25||,b|Целое|200|",c:v=>[["Доля",v.a/v.b*100,"%"]]},
+{n:"Изменение в %",f:"a|Было|80||,b|Стало|100|",c:v=>[["Изменение",(v.b-v.a)/v.a*100,"%"],["Разница",v.b-v.a,""]]},
+{n:"Скидка",f:"x|Цена|5000|₽,p|Скидка|20|%,p2|Вторая скидка|0|%",c:v=>{const r=v.x*(1-v.p/100)*(1-v.p2/100);return[["Цена со скидкой",r,"₽"],["Экономия",v.x-r,"₽"]]}},
+{n:"НДС",f:"x|Сумма|10000|₽,r|Ставка НДС|22 %=22;20 %=20;10 %=10;0 %=0|,m|Сумма указана|Без НДС=0;С НДС=1|",t:"Проверьте актуальную ставку для вашего случая.",c:v=>{const n=v.m?v.x-v.x*v.r/(100+v.r):v.x,t=v.m?v.x:v.x*(1+v.r/100);return[["Сумма с НДС",t,"₽"],["НДС",t-n,"₽"],["Сумма без НДС",n,"₽"]]}},
+{n:"Чаевые и счёт",f:"x|Счёт|3000|₽,p|Чаевые|10|%,n|Человек|3|",c:v=>[["С каждого",v.x*(1+v.p/100)/v.n,"₽"],["Всего",v.x*(1+v.p/100),"₽"],["Чаевые",v.x*v.p/100,"₽"]]}]);
+Tool("date",[
+{n:"Между датами",f:"a|Начало|@today|,b|Конец|@2027-01-01|",c:v=>{let a=Math.min(v.a,v.b),b=Math.max(v.a,v.b);const d=Math.round((b-a)/864e5);let w=0;for(let t=a;t<b;t+=864e5){const g=new Date(t).getUTCDay();if(g&&g<6)w++}return[["Дней",d,""],["Недель и дней",Math.floor(d/7)+" нед. "+d%7+" дн.",""],["Рабочих дней (пн–пт)",w,""]]}},
+{n:"Прибавить дни",f:"a|Дата|@today|,n|Дней|30|,s|Действие|Прибавить=1;Вычесть=-1|",c:v=>[["Получится",D(v.a+v.s*v.n*864e5),""]]},
+{n:"Возраст и стаж",f:"a|Начало|@2000-01-01|,b|На дату|@today|",c:v=>{const A=new Date(Math.min(v.a,v.b)),B=new Date(Math.max(v.a,v.b));let y=B.getUTCFullYear()-A.getUTCFullYear(),m=B.getUTCMonth()-A.getUTCMonth(),d=B.getUTCDate()-A.getUTCDate();if(d<0){m--;d+=new Date(Date.UTC(B.getUTCFullYear(),B.getUTCMonth(),0)).getUTCDate()}if(m<0){y--;m+=12}return[["Полных лет",y,""],["Месяцев",m,""],["Дней",d,""],["Всего дней",Math.round((B-A)/864e5),""]]}}]);
+const cable=C.find(c=>c.n==="Сечение кабеля");
+Tool("elec",[
+{n:"Ток",f:"U|Напряжение|230|В,R|Сопротивление|50|Ом",c:v=>[["Ток",v.U/v.R,"А"],["Мощность",v.U*v.U/v.R,"Вт"]]},
+{n:"Напряжение",f:"I|Ток|10|А,R|Сопротивление|23|Ом",c:v=>[["Напряжение",v.I*v.R,"В"],["Мощность",v.I*v.I*v.R,"Вт"]]},
+{n:"Сопротивление",f:"U|Напряжение|230|В,I|Ток|10|А",c:v=>[["Сопротивление",v.U/v.I,"Ом"],["Мощность",v.U*v.I,"Вт"]]},
+{n:"Сечение кабеля",f:cable.f,t:cable.t,c:cable.c},
+{n:"Падение напряжения",f:"I|Ток|16|А,L|Длина линии|30|м,S|Сечение|2.5|мм²,U|Напряжение|230|В",t:"Медь, считается туда и обратно. Допустимо до 5 %.",c:v=>{const d=2*.0175*v.L*v.I/v.S;return[["Падение",d,"В"],["От напряжения сети",d/v.U*100,"%"]]}},
+{n:"Стоимость энергии",f:"P|Мощность|2000|Вт,h|Часов в день|5|ч,t|Тариф|6|₽/кВт·ч",c:v=>{const k=v.P*v.h/1000;return[["В месяц",k*30*v.t,"₽"],["Энергии в день",k,"кВт·ч"],["Энергии в месяц",k*30,"кВт·ч"]]}}]);
+// --- конвертер ---
+const U={"Длина":{"мм":.001,"см":.01,"м":1,"км":1000,"дюйм":.0254,"фут":.3048,"ярд":.9144,"миля":1609.344},"Площадь":{"мм²":1e-6,"см²":1e-4,"м²":1,"сотка":100,"га":1e4,"км²":1e6,"фут²":.09290304},"Объём":{"мл":.001,"л":1,"м³":1000,"галлон США":3.785411784,"пинта США":.473176473},"Масса":{"г":.001,"кг":1,"т":1000,"фунт":.45359237,"унция":.028349523},"Скорость":{"м/с":1,"км/ч":1/3.6,"миля/ч":.44704,"узел":.514444},"Давление":{"Па":1,"кПа":1e3,"бар":1e5,"атм":101325,"мм рт. ст.":133.322,"psi":6894.757},"Энергия":{"Дж":1,"кДж":1e3,"Вт·ч":3600,"кВт·ч":3.6e6,"ккал":4184},"Мощность":{"Вт":1,"кВт":1e3,"л.с.":735.49875}};
+const T={"°C":[x=>x,x=>x],"°F":[x=>(x-32)*5/9,x=>x*9/5+32],"K":[x=>x-273.15,x=>x+273.15]};
+let uc="Длина";const g=x=>String(Number(x.toPrecision(7))).replace(".",",");
+function convDraw(){const us=Object.keys(uc==="Температура"?T:U[uc]);
+ q("#conv").innerHTML='<div class="chips">'+[...Object.keys(U),"Температура"].map(k=>`<button data-c="${k}" class="${k===uc?"on":""}">${k}</button>`).join("")+'</div><div class="form"><label><span>Значение</span><div><input id="cv" type="number" inputmode="decimal" step="any" value="1"></div></label><label><span>Из</span><select id="cf">'+us.map(u=>`<option>${u}</option>`).join("")+'</select></label><label><span>В</span><select id="cto">'+us.map((u,i)=>`<option${i===1?" selected":""}>${u}</option>`).join("")+'</select></label></div><div id="cout"></div>';convGo()}
+function convGo(){const x=parseFloat(q("#cv").value),f=q("#cf").value,t=q("#cto").value,o=q("#cout"),tp=uc==="Температура",us=Object.keys(tp?T:U[uc]);
+ if(isNaN(x)){o.innerHTML='<p class="note">Введите число.</p>';return}
+ const cv=u=>tp?T[u][1](T[f][0](x)):x*U[uc][f]/U[uc][u],r=g(cv(t));
+ o.innerHTML=`<div class="tape"><small>${g(x)} ${f} равно</small><div class="big${r.length>9?" s":""}">${r}<span>${t}</span></div>`+us.filter(u=>u!==t&&u!==f).map(u=>`<div class="row"><span>${u}</span><b>${g(cv(u))}</b></div>`).join("")+`</div>`}
+q("#conv").addEventListener("input",convGo);
+q("#conv").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(b){uc=b.dataset.c;convDraw()}});
+convDraw();
+home();refreshKeys();show();bshow();view("basic");
+</script>
+</body>
+</html>
