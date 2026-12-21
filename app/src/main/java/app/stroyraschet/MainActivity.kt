@@ -9,6 +9,7 @@ import android.content.IntentFilter
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
+import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
@@ -26,6 +27,17 @@ class MainActivity : AppCompatActivity() {
     private val latestUrl =
         "https://api.github.com/repos/ekzofloorpk-sudo/stroyraschet/releases/latest"
 
+    // Мост между страницей и приложением: номер версии и ручная проверка обновления
+    inner class Bridge {
+        @JavascriptInterface
+        fun version(): String = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"
+
+        @JavascriptInterface
+        fun check() {
+            checkUpdate(true)
+        }
+    }
+
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -36,18 +48,25 @@ class MainActivity : AppCompatActivity() {
             domStorageEnabled = true
             textZoom = 100
         }
+        web.addJavascriptInterface(Bridge(), "Android")
         web.webViewClient = WebViewClient()
         web.loadUrl("file:///android_asset/index.html")
-        checkUpdate()
+        checkUpdate(false)
     }
 
     // ---- Автообновление через GitHub Releases ----
 
-    private fun checkUpdate() {
+    private fun checkUpdate(manual: Boolean) {
         Thread {
             val info = try { fetchLatest() } catch (e: Exception) { null }
-            if (info != null && info.first > BuildConfig.VERSION_CODE) {
-                runOnUiThread { if (!isFinishing) askUpdate(info.first, info.second) }
+            runOnUiThread {
+                if (isFinishing) return@runOnUiThread
+                if (info != null && info.first > BuildConfig.VERSION_CODE) {
+                    askUpdate(info.first, info.second)
+                } else if (manual) {
+                    val msg = if (info == null) "Не удалось проверить обновление" else "У вас последняя версия"
+                    Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+                }
             }
         }.start()
     }
