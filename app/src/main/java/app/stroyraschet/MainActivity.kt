@@ -37,6 +37,36 @@ class MainActivity : AppCompatActivity() {
             checkUpdate(true)
         }
 
+        // Текущая иконка: "neon" или "3d"
+        @JavascriptInterface
+        fun icon(): String {
+            val st = packageManager.getComponentEnabledSetting(
+                android.content.ComponentName(this@MainActivity, "app.stroyraschet.Icon3d")
+            )
+            return if (st == android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED) "3d" else "neon"
+        }
+
+        // Переключает иконку приложения на экране телефона
+        @JavascriptInterface
+        fun setIcon(kind: String) {
+            runOnUiThread {
+                val on = if (kind == "3d") "Icon3d" else "IconNeon"
+                val off = if (kind == "3d") "IconNeon" else "Icon3d"
+                val pm = packageManager
+                pm.setComponentEnabledSetting(
+                    android.content.ComponentName(this@MainActivity, "app.stroyraschet.$on"),
+                    android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+                    android.content.pm.PackageManager.DONT_KILL_APP
+                )
+                pm.setComponentEnabledSetting(
+                    android.content.ComponentName(this@MainActivity, "app.stroyraschet.$off"),
+                    android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                    android.content.pm.PackageManager.DONT_KILL_APP
+                )
+                Toast.makeText(this@MainActivity, "Иконка сменится через несколько секунд", Toast.LENGTH_LONG).show()
+            }
+        }
+
         // Красит строку статуса и нижнюю панель под стиль оформления
         @JavascriptInterface
         fun bars(color: String, light: Boolean) {
