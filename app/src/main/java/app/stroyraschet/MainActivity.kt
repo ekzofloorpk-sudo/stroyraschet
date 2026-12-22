@@ -68,6 +68,16 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        // Выбранный стиль хранится в настройках приложения
+        @JavascriptInterface
+        fun style(): String =
+            getSharedPreferences("app", Context.MODE_PRIVATE).getString("style", "") ?: ""
+
+        @JavascriptInterface
+        fun saveStyle(value: String) {
+            getSharedPreferences("app", Context.MODE_PRIVATE).edit().putString("style", value).commit()
+        }
+
         // Красит строку статуса и нижнюю панель под стиль оформления
         @JavascriptInterface
         fun bars(color: String, light: Boolean) {

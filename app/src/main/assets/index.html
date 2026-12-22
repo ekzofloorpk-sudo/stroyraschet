@@ -2,7 +2,7 @@
 <html lang="ru" data-style="glass">
 <head>
 <meta charset="utf-8">
-<script>try{document.documentElement.dataset.style=localStorage.getItem("style")||"glass"}catch(e){}</script>
+<script>try{document.documentElement.dataset.style=(window.Android&&Android.style&&Android.style())||localStorage.getItem("style")||"glass"}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Калькулятор Pro+</title>
 <meta name="claude:search" content="Обычный и инженерный калькуляторы, конвертер единиц, проценты, скидки и НДС, расчёт дат и возраста, электрические расчёты, а также строительные калькуляторы: ламинат, паркет, плитка, краска, обои, стяжка, наливной пол, штукатурка, шпаклёвка, клей, затирка, блоки, гипсокартон, плинтус, сечение кабеля. Три стиля оформления на выбор: тёмное стекло с неоном, чертёж и светлый минимализм. Разделы переключаются вкладками сверху.">
@@ -396,7 +396,9 @@ function bars(){if(!(window.Android&&Android.bars))return;const k=document.docum
 function drawSt(){const k=document.documentElement.dataset.style;let h=STY.map(([id,n])=>`<button data-s="${id}" class="${id===k?"on":""}">${n}</button>`).join("");
  if(window.Android&&Android.icon){const ic=Android.icon();h+='<div class="stl">Иконка приложения</div>'+[["neon","Неон"],["3d","3D"],["keys","Клавиши"]].map(([id,n])=>`<button data-i="${id}" class="${id===ic?"on":""}">${n}</button>`).join("")}
  q("#stm").innerHTML=h}
-function setStyle(k){document.documentElement.dataset.style=k;try{localStorage.setItem("style",k)}catch(_){}drawSt();bars()}
+function setStyle(k){document.documentElement.dataset.style=k;try{localStorage.setItem("style",k)}catch(_){}if(window.Android&&Android.saveStyle)Android.saveStyle(k);drawSt();bars()}
+try{const ls=localStorage.getItem("style");if(ls&&window.Android&&Android.style&&!Android.style())Android.saveStyle(ls)}catch(_){}
+document.addEventListener("visibilitychange",()=>{if(document.hidden||!(window.Android&&Android.style))return;const s=Android.style();if(s&&s!==document.documentElement.dataset.style){document.documentElement.dataset.style=s;bars()}});
 q("#stbtn").onclick=()=>{drawSt();q("#stm").classList.toggle("on")};
 q("#stm").addEventListener("click",e=>{const b=e.target.closest("[data-s]"),i=e.target.closest("[data-i]");
  if(b){setStyle(b.dataset.s);q("#stm").classList.remove("on")}
