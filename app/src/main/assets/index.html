@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script>try{document.documentElement.dataset.style=localStorage.getItem("style")||"glass"}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Калькулятор</title>
+<title>Калькулятор Pro+</title>
 <meta name="claude:search" content="Обычный и инженерный калькуляторы, конвертер единиц, проценты, скидки и НДС, расчёт дат и возраста, электрические расчёты, а также строительные калькуляторы: ламинат, паркет, плитка, краска, обои, стяжка, наливной пол, штукатурка, шпаклёвка, клей, затирка, блоки, гипсокартон, плинтус, сечение кабеля. Три стиля оформления на выбор: тёмное стекло с неоном, чертёж и светлый минимализм. Разделы переключаются вкладками сверху.">
 <style>
 :root{--bg:#eef2f6;--grid:rgba(18,35,61,.07);--card:#fff;--line:rgba(18,35,61,.12);--text:#12233d;--sub:#5d6f89;--acc:#1f5eff;--tape:#ffd23f;--ink:#12233d;--key:rgba(18,35,61,.07);color-scheme:light}
@@ -125,6 +125,7 @@ header p{font-weight:600}
 #stbtn{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:12px;width:42px;height:42px;font-size:20px;cursor:pointer;flex-shrink:0}
 .stm{display:none;position:absolute;right:0;top:54px;z-index:30;min-width:176px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 12px 30px rgba(0,0,0,.35)}
 .stm.on{display:block}
+header h1{font-size:clamp(22px,6.6vw,29px)!important}
 .stl{padding:10px 12px 4px;font-size:12px;color:var(--sub);border-top:1px solid var(--line);margin-top:4px}
 .stm button{display:block;width:100%;text-align:left;border:0;background:none;color:var(--text);padding:11px 12px;border-radius:10px;font:inherit;font-size:15px}
 .stm button.on{background:var(--key);font-weight:700}
@@ -218,7 +219,7 @@ html[data-style="minimal"] #foot button{color:var(--acc)}
 </head>
 <body>
 <div class="app">
-  <header><div><h1>Калькулятор</h1><p>Для дома, стройки и расчётов</p></div><button id="stbtn" aria-label="Стиль оформления">🎨</button><div class="stm" id="stm"></div></header>
+  <header><div><h1>Калькулятор Pro+</h1><p>Для дома, стройки и расчётов</p></div><button id="stbtn" aria-label="Стиль оформления">🎨</button><div class="stm" id="stm"></div></header>
   <nav class="tabs" id="tabs"><button class="on" data-v="basic">Обычный</button><button data-v="eng">Инженерный</button><button data-v="home">СтройРасчёт</button><button data-v="conv">Конвертер единиц</button><button data-v="pct">Проценты, скидки, НДС</button><button data-v="date">Даты</button><button data-v="elec">Электрический</button></nav>
   <div class="view" id="home"><div class="chips" id="chips"></div><div class="grid" id="grid"></div><p class="note">Нормы расхода ориентировочные. Точные значения смотрите на упаковке материала.</p></div>
   <div class="view" id="calc"><button class="back" id="back">‹ Все расчёты</button><h2 id="ct"></h2><div class="form" id="form"></div><div id="out"></div></div>

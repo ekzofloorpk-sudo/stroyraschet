@@ -158,7 +158,7 @@ class MainActivity : AppCompatActivity() {
         if (file.exists()) file.delete()
         val dm = getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
         val req = DownloadManager.Request(Uri.parse(url))
-            .setTitle("Строй Расчёт")
+            .setTitle("Калькулятор Pro+")
             .setDestinationUri(Uri.fromFile(file))
             .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
         val id = dm.enqueue(req)
