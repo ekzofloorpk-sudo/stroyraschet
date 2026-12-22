@@ -27,6 +27,11 @@ class MainActivity : AppCompatActivity() {
     private val latestUrl =
         "https://api.github.com/repos/ekzofloorpk-sudo/stroyraschet/releases/latest"
 
+    private val icons = mapOf("neon" to "IconNeon", "3d" to "Icon3d", "keys" to "IconKeys")
+
+    private fun component(key: String) =
+        android.content.ComponentName(this, "app.stroyraschet.${icons[key]}")
+
     // Мост между страницей и приложением: номер версии и ручная проверка обновления
     inner class Bridge {
         @JavascriptInterface
@@ -37,32 +42,28 @@ class MainActivity : AppCompatActivity() {
             checkUpdate(true)
         }
 
-        // Текущая иконка: "neon" или "3d"
+        // Текущая иконка: "neon", "3d" или "keys"
         @JavascriptInterface
         fun icon(): String {
-            val st = packageManager.getComponentEnabledSetting(
-                android.content.ComponentName(this@MainActivity, "app.stroyraschet.Icon3d")
-            )
-            return if (st == android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED) "3d" else "neon"
+            return icons.keys.firstOrNull {
+                packageManager.getComponentEnabledSetting(component(it)) ==
+                    android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+            } ?: "neon"
         }
 
-        // Переключает иконку приложения на экране телефона
+        // Переключает иконку приложения: сначала включаем новую, затем выключаем остальные
         @JavascriptInterface
         fun setIcon(kind: String) {
+            if (kind !in icons) return
             runOnUiThread {
-                val on = if (kind == "3d") "Icon3d" else "IconNeon"
-                val off = if (kind == "3d") "IconNeon" else "Icon3d"
-                val pm = packageManager
-                pm.setComponentEnabledSetting(
-                    android.content.ComponentName(this@MainActivity, "app.stroyraschet.$on"),
-                    android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
-                    android.content.pm.PackageManager.DONT_KILL_APP
-                )
-                pm.setComponentEnabledSetting(
-                    android.content.ComponentName(this@MainActivity, "app.stroyraschet.$off"),
-                    android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
-                    android.content.pm.PackageManager.DONT_KILL_APP
-                )
+                for (key in listOf(kind) + icons.keys.filter { it != kind }) {
+                    packageManager.setComponentEnabledSetting(
+                        component(key),
+                        if (key == kind) android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                        else android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                        android.content.pm.PackageManager.DONT_KILL_APP
+                    )
+                }
                 Toast.makeText(this@MainActivity, "Иконка сменится через несколько секунд", Toast.LENGTH_LONG).show()
             }
         }

@@ -394,7 +394,7 @@ convDraw();
 const STY=[["glass","Стекло и неон"],["blueprint","Чертёж"],["minimal","Светлый минимализм"]];
 function bars(){if(!(window.Android&&Android.bars))return;const k=document.documentElement.dataset.style,dk=matchMedia("(prefers-color-scheme: dark)").matches;const m={glass:["#070B1A",0],minimal:["#F6F7F9",1],blueprint:dk?["#0C1F3A",0]:["#EEF2F6",1]}[k]||["#070B1A",0];Android.bars(m[0],!!m[1])}
 function drawSt(){const k=document.documentElement.dataset.style;let h=STY.map(([id,n])=>`<button data-s="${id}" class="${id===k?"on":""}">${n}</button>`).join("");
- if(window.Android&&Android.icon){const ic=Android.icon();h+='<div class="stl">Иконка приложения</div>'+[["neon","Стекло"],["3d","3D"]].map(([id,n])=>`<button data-i="${id}" class="${id===ic?"on":""}">${n}</button>`).join("")}
+ if(window.Android&&Android.icon){const ic=Android.icon();h+='<div class="stl">Иконка приложения</div>'+[["neon","Неон"],["3d","3D"],["keys","Клавиши"]].map(([id,n])=>`<button data-i="${id}" class="${id===ic?"on":""}">${n}</button>`).join("")}
  q("#stm").innerHTML=h}
 function setStyle(k){document.documentElement.dataset.style=k;try{localStorage.setItem("style",k)}catch(_){}drawSt();bars()}
 q("#stbtn").onclick=()=>{drawSt();q("#stm").classList.toggle("on")};
