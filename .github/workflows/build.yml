@@ -121,9 +121,21 @@ jobs:
           sudo setfacl -m "u:$(id -un):rw" /dev/kvm
           image="system-images;android-34;google_apis;x86_64"
           sdkmanager "$image" "emulator" "build-tools;35.0.0" "platforms;android-34" > /dev/null
-          echo no | avdmanager create avd -n migration -k "$image" --force
-          emulator -avd migration -no-window -no-audio -no-snapshot -gpu swiftshader_indirect -no-boot-anim > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          avdmanager create avd -n migration -k "$image" --device pixel_4 --force <<<no
+          adb start-server
+          emulator -list-avds
+          emulator -avd migration -port 5554 -no-window -no-audio -no-snapshot -gpu swiftshader -no-boot-anim -no-metrics -camera-back none -camera-front none -memory 2048 -cores 2 -partition-size 2048 > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          pid=$!
           trap 'adb -e emu kill || true' EXIT
-          timeout 300 adb -e wait-for-device
-          timeout 300 bash -c 'until adb -e shell getprop sys.boot_completed | grep -q 1; do sleep 3; done'
+          for i in {1..100}; do
+            if ! kill -0 "$pid"; then
+              grep -Ei 'error|fatal|panic|failed|missing' "$RUNNER_TEMP/emulator.log" | tail -15
+              exit 1
+            fi
+            if timeout 4 adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | grep -q 1; then break; fi
+            sleep 3
+          done
+          adb -e shell getprop sys.boot_completed | grep -q 1
           bash tools/rotation/test.sh
