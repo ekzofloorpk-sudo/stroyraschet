@@ -1,11 +1,8 @@
 package app.stroyraschet
 
 import android.annotation.SuppressLint
-import android.app.DownloadManager
-import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.content.IntentFilter
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
@@ -15,17 +12,10 @@ import android.webkit.WebViewClient
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
-import org.json.JSONObject
-import java.io.File
-import java.net.HttpURLConnection
-import java.net.URL
 
 class MainActivity : AppCompatActivity() {
     private lateinit var web: WebView
-    private val latestUrl =
-        "https://api.github.com/repos/ekzofloorpk-sudo/stroyraschet/releases/latest"
 
     private val icons = mapOf("neon" to "IconNeon", "3d" to "Icon3d", "keys" to "IconKeys", "glass" to "IconGlass",
         "crystalNight" to "IconCrystalNight", "crystalDay" to "IconCrystalDay")
@@ -34,7 +24,64 @@ class MainActivity : AppCompatActivity() {
         android.content.ComponentName(this, "app.stroyraschet.${icons[key]}")
 
     // Мост между страницей и приложением: номер версии и ручная проверка обновления
+    private var pendingBackup: String? = null
+    private val saveData = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        val text = pendingBackup
+        pendingBackup = null
+        if (uri != null) runCatching {
+            requireNotNull(contentResolver.openOutputStream(uri, "wt")).use {
+                it.write(requireNotNull(text).toByteArray())
+            }
+            message("История и настройки сохранены")
+        }.onFailure { message("Не удалось сохранить данные") }
+    }
+
+    private val loadData = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) runCatching {
+            val text = requireNotNull(contentResolver.openInputStream(uri)).bufferedReader().use {
+                val buf = CharArray(262145)
+                var n = 0
+                while (n < buf.size) {
+                    val count = it.read(buf, n, buf.size - n)
+                    if (count < 0) break
+                    n += count
+                }
+                require(n < buf.size)
+                String(buf, 0, n)
+            }
+            val data = org.json.JSONObject(text)
+            require(data.getString("icon") in icons)
+            val json = org.json.JSONObject.quote(data.toString())
+            AlertDialog.Builder(this).setTitle("Заменить историю и настройки?")
+                .setPositiveButton("Восстановить") { _, _ ->
+                    web.evaluateJavascript("restoreBackup(JSON.parse($json))") {
+                        message(if (it == "true") "Данные восстановлены" else "Ошибка формата копии")
+                    }
+                }.setNegativeButton("Отмена", null).show()
+        }.onFailure { message("Не удалось прочитать копию") }
+    }
+
     inner class Bridge {
+        @JavascriptInterface
+        fun backup(text: String) {
+            runOnUiThread {
+                if (text.length > 262144) message("Копия слишком большая")
+                else {
+                    pendingBackup = text
+                    saveData.launch("calculator.json")
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun restore() {
+            runOnUiThread { loadData.launch(arrayOf("application/json", "text/plain")) }
+        }
+
         @JavascriptInterface
         fun version(): String = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"
 
@@ -106,99 +153,79 @@ class MainActivity : AppCompatActivity() {
             javaScriptEnabled = true
             domStorageEnabled = true
             textZoom = 100
+            allowFileAccess = false
+            allowContentAccess = false
+            blockNetworkLoads = true
         }
         web.addJavascriptInterface(Bridge(), "Android")
-        web.webViewClient = WebViewClient()
+        web.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(view: WebView, request: android.webkit.WebResourceRequest) = true
+        }
         web.loadUrl("file:///android_asset/index.html")
         checkUpdate(false)
     }
 
     // ---- Автообновление через GitHub Releases ----
 
+    private val updating = java.util.concurrent.atomic.AtomicBoolean()
+
     private fun checkUpdate(manual: Boolean) {
+        if (!updating.compareAndSet(false, true)) return
         Thread {
-            val info = try { fetchLatest() } catch (e: Exception) { null }
+            val result = runCatching { Updates.latest() }
             runOnUiThread {
-                if (isFinishing) return@runOnUiThread
-                if (info != null && info.first > BuildConfig.VERSION_CODE) {
-                    askUpdate(info.first, info.second)
-                } else if (manual) {
-                    val msg = if (info == null) "Не удалось проверить обновление" else "У вас последняя версия"
-                    Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+                updating.set(false)
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                val version = result.getOrNull()
+                when {
+                    version == null -> {
+                        if (manual) message("Не удалось проверить обновление. Проверьте сеть и данные релиза.")
+                    }
+                    version > BuildConfig.VERSION_CODE -> AlertDialog.Builder(this)
+                        .setTitle("Доступно обновление")
+                        .setMessage("Вышла версия $version. Скачать и проверить подпись?")
+                        .setPositiveButton("Обновить") { _, _ -> startUpdate(version) }
+                        .setNegativeButton("Позже", null).show()
+                    manual -> message("У вас последняя версия")
                 }
             }
         }.start()
     }
 
-    private fun fetchLatest(): Pair<Int, String>? {
-        val c = URL(latestUrl).openConnection() as HttpURLConnection
-        c.connectTimeout = 8000
-        c.readTimeout = 8000
-        c.setRequestProperty("Accept", "application/vnd.github+json")
-        if (c.responseCode != 200) return null
-        val j = JSONObject(c.inputStream.bufferedReader().readText())
-        val ver = j.getString("tag_name").trimStart('v', 'V').toIntOrNull() ?: return null
-        val assets = j.getJSONArray("assets")
-        for (i in 0 until assets.length()) {
-            val a = assets.getJSONObject(i)
-            if (a.getString("name").endsWith(".apk")) {
-                return Pair(ver, a.getString("browser_download_url"))
-            }
-        }
-        return null
-    }
+    private fun message(text: String) = Toast.makeText(this, text, Toast.LENGTH_LONG).show()
 
-    private fun askUpdate(remote: Int, url: String) {
-        AlertDialog.Builder(this)
-            .setTitle("Доступно обновление")
-            .setMessage("Вышла новая версия ($remote), у вас ${BuildConfig.VERSION_CODE}. Скачать и установить?")
-            .setPositiveButton("Обновить") { _, _ -> startUpdate(url) }
-            .setNegativeButton("Позже", null)
-            .show()
-    }
-
-    private fun startUpdate(url: String) {
+    private fun startUpdate(version: Int) {
         if (!packageManager.canRequestPackageInstalls()) {
-            Toast.makeText(this, "Разрешите установку из этого приложения и нажмите «Обновить» снова", Toast.LENGTH_LONG).show()
-            startActivity(
-                Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))
-            )
+            message("Разрешите установку и повторите проверку через меню оформления")
+            runCatching {
+                startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")))
+            }.onFailure { message("Откройте настройки установки приложений вручную") }
             return
         }
-        val dir = getExternalFilesDir(null) ?: filesDir
-        val file = File(dir, "update.apk")
-        if (file.exists()) file.delete()
-        val dm = getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
-        val req = DownloadManager.Request(Uri.parse(url))
-            .setTitle("Калькулятор Pro+")
-            .setDestinationUri(Uri.fromFile(file))
-            .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-        val id = dm.enqueue(req)
-        Toast.makeText(this, "Скачиваю обновление…", Toast.LENGTH_SHORT).show()
-        val receiver = object : BroadcastReceiver() {
-            override fun onReceive(context: Context?, intent: Intent?) {
-                if (intent?.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1) == id) {
-                    unregisterReceiver(this)
-                    install(file)
+        if (!updating.compareAndSet(false, true)) return
+        message("Скачиваю и проверяю обновление…")
+        Thread {
+            val result = runCatching { Updates.download(this, version) }
+            runOnUiThread {
+                updating.set(false)
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                val file = result.getOrNull()
+                if (file == null) {
+                    message(when (val error = result.exceptionOrNull()) {
+                        is java.io.IOException -> "Ошибка загрузки. Проверьте сеть и место на устройстве."
+                        is SecurityException -> error.message ?: "Проверка обновления не пройдена"
+                        else -> "Не удалось проверить APK. Установка отменена."
+                    })
+                    return@runOnUiThread
                 }
+                runCatching {
+                    val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
+                    startActivity(Intent(Intent.ACTION_VIEW).apply {
+                        setDataAndType(uri, "application/vnd.android.package-archive")
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    })
+                }.onFailure { message("Не удалось открыть установщик Android") }
             }
-        }
-        ContextCompat.registerReceiver(
-            this, receiver, IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE),
-            ContextCompat.RECEIVER_EXPORTED
-        )
-    }
-
-    private fun install(file: File) {
-        if (!file.exists() || file.length() == 0L) {
-            Toast.makeText(this, "Не удалось скачать обновление", Toast.LENGTH_LONG).show()
-            return
-        }
-        val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
-        val intent = Intent(Intent.ACTION_VIEW).apply {
-            setDataAndType(uri, "application/vnd.android.package-archive")
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-        startActivity(intent)
+        }.start()
     }
 }

@@ -493,12 +493,28 @@ const STY=[...crystals,["glass","Тёмное стекло"],["minimal","Све�
 function bars(){if(!(window.Android&&Android.bars))return;const k=document.documentElement.dataset.style,dk=matchMedia("(prefers-color-scheme: dark)").matches;const m={crystalNight:["#09172F",0],crystalDay:["#E6F3FF",1],glass:["#27476C",0],minimal:["#F2F6FD",1],blueprint:dk?["#0C1F3A",0]:["#EEF2F6",1]}[k]||["#070B1A",0];Android.bars(m[0],!!m[1])}
 function drawSt(){const k=document.documentElement.dataset.style;let h='<div class="stl first">Обложка</div>'+STY.map(([id,n])=>`<button data-s="${id}" class="${id===k?"on":""}">${n}</button>`).join("");
  if(window.Android&&Android.icon){const ic=Android.icon();h+='<div class="stl">Иконка приложения</div>'+[...crystals,["neon","Неон"],["3d","3D"],["keys","Клавиши"],["glass","Стекло"]].map(([id,n])=>`<button data-i="${id}" class="${id===ic?"on":""}">${n}</button>`).join("")}
+ if(window.Android&&Android.check)h+='<div class="stl">Приложение</div><button data-action="check">Проверить обновления</button><button data-action="backup">Сохранить данные</button><button data-action="restore">Восстановить данные</button>';
  q("#stm").innerHTML=h}
+function restoreBackup(data){
+ if(!STY.some(([id])=>id===data.style)||!Array.isArray(data.hs)||data.hs.length>30||
+    !data.hs.every(row=>Array.isArray(row)&&row.length===2&&row.every(value=>
+      typeof value==="string"&&/^[0-9.,()+−×÷%eE^*/-]+$/.test(value))))return false;
+ localStorage.setItem("hs",JSON.stringify(data.hs));
+ HS=data.hs;hdraw();setStyle(data.style);Android.setIcon(data.icon);return true
+}
 function setStyle(k){document.documentElement.dataset.style=k;try{localStorage.setItem("style",k)}catch(_){}if(window.Android&&Android.saveStyle)Android.saveStyle(k);drawSt();bars()}
 try{const ls=localStorage.getItem("style");if(ls&&window.Android&&Android.style&&!Android.style())Android.saveStyle(ls)}catch(_){}
 document.addEventListener("visibilitychange",()=>{if(document.hidden||!(window.Android&&Android.style))return;const s=Android.style();if(s&&s!==document.documentElement.dataset.style){document.documentElement.dataset.style=s;bars()}});
 q("#stbtn").onclick=()=>{drawSt();q("#stm").classList.toggle("on")};
 q("#stm").addEventListener("click",e=>{const b=e.target.closest("[data-s]"),i=e.target.closest("[data-i]");
+ const action=e.target.dataset.action;
+ if(action){
+   q("#stm").classList.remove("on");
+   if(action==="check")Android.check();
+   if(action==="backup")Android.backup(JSON.stringify({style:document.documentElement.dataset.style,icon:Android.icon(),hs:HS}));
+   if(action==="restore")Android.restore();
+   return
+ }
  if(b){setStyle(b.dataset.s);q("#stm").classList.remove("on")}
  else if(i){Android.setIcon(i.dataset.i);q("#stm").classList.remove("on")}});
 bars();

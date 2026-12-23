@@ -4,3 +4,14 @@ build/
 local.properties
 .idea/
 captures/
+
+*.keystore
+*.jks
+*.p12
+*.pk8
+*.pem
+*.apk
+/signed/
+/unsigned/
+*.pass
+*.key

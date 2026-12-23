@@ -12,24 +12,13 @@ android {
 
     defaultConfig {
         applicationId = "app.stroyraschet"
-        minSdk = 26
+        minSdk = if (project.hasProperty("modern")) 28 else 26
         targetSdk = 34
         versionCode = vc
         versionName = "1.0.$vc"
     }
 
-    // Один и тот же ключ для всех сборок, чтобы обновления ставились поверх старой версии
-    signingConfigs {
-        create("shared") {
-            storeFile = file("shared.keystore")
-            storeType = "pkcs12"
-            storePassword = "android"
-            keyAlias = "stroyraschet"
-            keyPassword = "android"
-        }
-    }
     buildTypes {
-        getByName("debug") { signingConfig = signingConfigs.getByName("shared") }
         release { isMinifyEnabled = false }
     }
     buildFeatures { buildConfig = true }
