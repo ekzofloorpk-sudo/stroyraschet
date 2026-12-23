@@ -27,7 +27,7 @@ class MainActivity : AppCompatActivity() {
     private val latestUrl =
         "https://api.github.com/repos/ekzofloorpk-sudo/stroyraschet/releases/latest"
 
-    private val icons = mapOf("neon" to "IconNeon", "3d" to "Icon3d", "keys" to "IconKeys")
+    private val icons = mapOf("neon" to "IconNeon", "3d" to "Icon3d", "keys" to "IconKeys", "glass" to "IconGlass")
 
     private fun component(key: String) =
         android.content.ComponentName(this, "app.stroyraschet.${icons[key]}")

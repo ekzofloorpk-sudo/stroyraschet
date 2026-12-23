@@ -2,4 +2,5 @@
     <color name="ic_neon_background">#0a1325</color>
     <color name="ic_3d_background">#c7c6f0</color>
     <color name="ic_keys_background">#100f36</color>
+    <color name="ic_glass_background">#0c1520</color>
 </resources>
