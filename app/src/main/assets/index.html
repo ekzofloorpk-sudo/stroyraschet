@@ -216,12 +216,96 @@ html[data-style="minimal"] .hbar button{border-radius:999px}
 html[data-style="minimal"] .hp{border-radius:14px}
 html[data-style="minimal"] .hp #hl button{border-bottom:1px solid #eef0f4;color:var(--text)}
 html[data-style="minimal"] #foot button{color:var(--acc)}
+/* ===== Стекло по макетам ===== */
+.card .ic img{display:block;max-width:100%;height:100%;margin:0 auto;object-fit:contain}
+.card small{display:flex;align-items:center;gap:7px}
+.card small i{font-style:normal;font-size:13px}
+.card small em{margin-left:auto;font-style:normal;font-size:24px;line-height:12px;color:var(--text)}
+h1 span{white-space:nowrap}
+html[data-style] h1{gap:.28em}
+.card .ic img{filter:drop-shadow(0 6px 6px rgba(10,30,70,.32))}
+html[data-style="glass"] h1,html[data-style="glass"] h1 span{font-size:clamp(23px,7vw,31px)}
+html[data-style="glass"] h1::before,html[data-style="glass"] header::after{display:none}
+html[data-style="glass"] header{align-items:center;padding-bottom:4px}
+html[data-style="glass"] #stbtn{width:56px;height:56px;border-radius:18px;font-size:28px}
+html[data-style="glass"] .tabs{margin:0 0 14px;padding:5px;gap:2px;border-radius:999px;top:6px}
+html[data-style="glass"] .tabs button{border:1px solid transparent;padding:11px 17px;font-size:15px;border-radius:999px;box-shadow:none;background:transparent}
+html[data-style="glass"] .tabs button.on{transform:none}
+html[data-style="glass"] .chips{gap:12px}
+html[data-style="glass"] .chips button{border-radius:999px;padding:10px 20px;font-weight:600}
+html[data-style="glass"] .grid{gap:12px}
+html[data-style="glass"] .card{border-radius:24px;border-width:1.5px;min-height:176px;padding:12px 14px;gap:6px}
+html[data-style="glass"] .card .ic{width:100%;height:96px;display:flex;align-items:center;justify-content:center;background:none;border:0;box-shadow:none;border-radius:0;font-size:54px}
+html[data-style="glass"] .card b{font-size:16px;font-weight:700;margin-top:auto}
+html[data-style="glass"] .card small{margin-top:2px;font-size:13px}
+html[data-style="glass"] .display{border-radius:28px;min-height:178px;padding:16px 22px}
+html[data-style="glass"] .display .res{font-size:56px}
+html[data-style="glass"] .pad button{border-radius:20px;font-weight:700}
+html[data-style="glass"] .p4{gap:11px}
+html[data-style="glass"] .p4 button{height:68px;font-size:28px}
+html[data-style="glass"] body{background:radial-gradient(420px 260px at 0% -4%,rgba(110,190,255,.55),transparent 70%),radial-gradient(360px 340px at 108% 34%,rgba(40,140,255,.28),transparent 70%),radial-gradient(520px 360px at 20% 104%,rgba(40,150,255,.34),transparent 70%),linear-gradient(175deg,#27476c,#132842 45%,#1a3454);background-attachment:fixed}
+html[data-style="glass"] h1{background:none;-webkit-text-fill-color:#fff;color:#fff}
+html[data-style="glass"] h1 span{-webkit-text-fill-color:#4cc4ff;color:#4cc4ff}
+html[data-style="glass"] header p{color:#b9c9e0}
+html[data-style="glass"] #stbtn{background:linear-gradient(160deg,rgba(255,255,255,.28),rgba(255,255,255,.07));border:1.5px solid rgba(200,225,255,.45);box-shadow:inset 0 1px 1px rgba(255,255,255,.5),0 8px 18px rgba(0,0,0,.3)}
+html[data-style="glass"] .tabs{background:rgba(255,255,255,.1);border:1px solid rgba(200,225,255,.3);box-shadow:inset 0 1px 1px rgba(255,255,255,.25);backdrop-filter:blur(14px)}
+html[data-style="glass"] .tabs button{color:#f2f7ff;backdrop-filter:none}
+html[data-style="glass"] .tabs button.on,html[data-style="glass"] .chips button.on{background:linear-gradient(180deg,#2f9bff,#0d63d6);color:#fff;border-color:#7fd0ff;box-shadow:0 0 18px rgba(50,160,255,.75),inset 0 1px 2px rgba(255,255,255,.6)}
+html[data-style="glass"] .chips button{background:rgba(255,255,255,.11);border:1px solid rgba(200,225,255,.3);color:#e8f0fc}
+html[data-style="glass"] .card{background:linear-gradient(165deg,rgba(150,200,255,.24),rgba(60,110,170,.12) 45%,rgba(120,180,240,.2));border:1.5px solid rgba(150,205,255,.55);box-shadow:inset 0 2px 2px rgba(255,255,255,.35),inset 0 -8px 18px rgba(90,170,255,.22),0 12px 24px rgba(3,12,28,.45)}
+html[data-style="glass"] .card small{color:#c3d3ea}
+html[data-style="glass"] .form,html[data-style="glass"] .tape,html[data-style="glass"] .display,html[data-style="glass"] .hp{background:linear-gradient(165deg,rgba(150,200,255,.2),rgba(60,110,170,.1) 50%,rgba(120,180,240,.17));border:1.5px solid rgba(150,205,255,.45);box-shadow:inset 0 2px 2px rgba(255,255,255,.28),0 12px 24px rgba(3,12,28,.4)}
+html[data-style="glass"] .big,html[data-style="glass"] .display .res{background:none;color:#fff;-webkit-text-fill-color:#fff}
+html[data-style="glass"] .big span{color:#9fd6ff;-webkit-text-fill-color:#9fd6ff}
+html[data-style="glass"] .display .res.err{color:#ff8597;-webkit-text-fill-color:#ff8597}
+html[data-style="glass"] .pad button{background:linear-gradient(170deg,rgba(190,220,255,.26),rgba(90,140,200,.13));border:1.5px solid rgba(180,215,255,.4);color:#fff;box-shadow:inset 0 2px 2px rgba(255,255,255,.35),inset 0 -6px 12px rgba(80,150,230,.18),0 8px 16px rgba(3,12,28,.38)}
+html[data-style="glass"] .pad .fn{background:linear-gradient(170deg,rgba(190,220,255,.2),rgba(90,140,200,.1));color:#bfe3ff}
+html[data-style="glass"] .pad .op{background:linear-gradient(170deg,rgba(90,170,255,.55),rgba(30,100,200,.4));color:#fff;border-color:rgba(160,215,255,.65);box-shadow:inset 0 2px 2px rgba(255,255,255,.4),0 8px 16px rgba(3,12,28,.38)}
+html[data-style="glass"] .pad .eq{background:linear-gradient(180deg,#35a2ff,#0b5ed4);color:#fff;border:1.5px solid #8fdcff;box-shadow:inset 0 2px 3px rgba(255,255,255,.6),0 0 22px rgba(50,160,255,.75)}
+html[data-style="glass"] .pad .clr{color:#ff8597}
+html[data-style="glass"] .pad .on{background:#35a2ff;color:#fff}
+html[data-style="minimal"] h1,html[data-style="minimal"] h1 span{font-size:clamp(23px,7vw,31px)}
+html[data-style="minimal"] h1::before,html[data-style="minimal"] header::after{display:none}
+html[data-style="minimal"] header{align-items:center;padding-bottom:4px}
+html[data-style="minimal"] #stbtn{width:56px;height:56px;border-radius:18px;font-size:28px}
+html[data-style="minimal"] .tabs{margin:0 0 14px;padding:5px;gap:2px;border-radius:999px;top:6px}
+html[data-style="minimal"] .tabs button{border:1px solid transparent;padding:11px 17px;font-size:15px;border-radius:999px;box-shadow:none;background:transparent}
+html[data-style="minimal"] .tabs button.on{transform:none}
+html[data-style="minimal"] .chips{gap:12px}
+html[data-style="minimal"] .chips button{border-radius:999px;padding:10px 20px;font-weight:600}
+html[data-style="minimal"] .grid{gap:12px}
+html[data-style="minimal"] .card{border-radius:24px;border-width:1.5px;min-height:176px;padding:12px 14px;gap:6px}
+html[data-style="minimal"] .card .ic{width:100%;height:96px;display:flex;align-items:center;justify-content:center;background:none;border:0;box-shadow:none;border-radius:0;font-size:54px}
+html[data-style="minimal"] .card b{font-size:16px;font-weight:700;margin-top:auto}
+html[data-style="minimal"] .card small{margin-top:2px;font-size:13px}
+html[data-style="minimal"] .display{border-radius:28px;min-height:178px;padding:16px 22px}
+html[data-style="minimal"] .display .res{font-size:56px}
+html[data-style="minimal"] .pad button{border-radius:20px;font-weight:700}
+html[data-style="minimal"] .p4{gap:11px}
+html[data-style="minimal"] .p4 button{height:68px;font-size:28px}
+html[data-style="minimal"] body{background:radial-gradient(380px 260px at 100% 0%,rgba(150,195,255,.45),transparent 70%),radial-gradient(420px 380px at 90% 100%,rgba(110,160,255,.3),transparent 70%),linear-gradient(175deg,#f2f6fd,#d6e3f6 45%,#e6eefb 70%,#d3e2fa);background-attachment:fixed}
+html[data-style="minimal"] h1,html[data-style="minimal"] h1 span{color:#121a2b;-webkit-text-fill-color:#121a2b;text-shadow:0 3px 6px rgba(40,60,110,.18)}
+html[data-style="minimal"] header p{color:#5f6f92}
+html[data-style="minimal"] #stbtn,html[data-style="minimal"] .hbar button{background:linear-gradient(170deg,rgba(255,255,255,.95),rgba(232,240,253,.7));border:1.5px solid #fff;box-shadow:inset 0 -4px 8px rgba(130,160,210,.18),0 8px 18px rgba(70,100,160,.2)}
+html[data-style="minimal"] .tabs{background:rgba(255,255,255,.55);border:1.5px solid #fff;box-shadow:0 10px 22px rgba(70,100,160,.18);backdrop-filter:blur(14px)}
+html[data-style="minimal"] .tabs button{color:#50638a;backdrop-filter:none}
+html[data-style="minimal"] .tabs button.on,html[data-style="minimal"] .chips button.on{background:linear-gradient(180deg,#3b5785,#132a50);color:#fff;border-color:#8fb4f0;box-shadow:inset 0 1px 2px rgba(255,255,255,.45),0 6px 14px rgba(30,70,150,.35)}
+html[data-style="minimal"] .chips button{background:rgba(255,255,255,.7);border:1.5px solid #fff;color:#50638a;box-shadow:0 6px 12px rgba(70,100,160,.14)}
+html[data-style="minimal"] .card,html[data-style="minimal"] .form,html[data-style="minimal"] .tape,html[data-style="minimal"] .display,html[data-style="minimal"] .hp{background:linear-gradient(165deg,rgba(255,255,255,.9),rgba(222,235,253,.62) 55%,rgba(244,248,255,.85));border:1.5px solid #fff;box-shadow:inset 0 2px 3px #fff,inset 0 -8px 18px rgba(130,165,220,.16),0 14px 28px rgba(70,100,160,.2)}
+html[data-style="minimal"] .card small{color:#5f6f92}
+html[data-style="minimal"] .display .res{color:#0648dc}
+html[data-style="minimal"] .pad button{background:linear-gradient(170deg,#fff,rgba(226,235,250,.78) 60%,rgba(245,248,255,.9));border:1.5px solid #fff;color:#121a2b;box-shadow:inset 0 2px 3px #fff,inset 0 -6px 12px rgba(120,150,200,.2),0 9px 18px rgba(70,100,160,.22)}
+html[data-style="minimal"] .pad .fn{background:linear-gradient(170deg,#fff,rgba(220,231,248,.8));color:#33476e}
+html[data-style="minimal"] .pad .op{background:linear-gradient(170deg,#e4efff,#b9d3fc 65%,#d3e4ff);color:#0a50e0;border-color:#fff}
+html[data-style="minimal"] .pad .eq{background:linear-gradient(180deg,#2f80ff,#0646cc);color:#fff;border:1.5px solid #8fd4ff;box-shadow:inset 0 2px 3px rgba(255,255,255,.55),0 10px 24px rgba(20,100,255,.55)}
+html[data-style="minimal"] .pad .clr{color:#c9271c}
+html[data-style="minimal"] .pad .on{background:#132a50;color:#fff}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <div class="app">
-  <header><div><h1>Калькулятор Pro+</h1><p>Для дома, стройки и расчётов</p></div><button id="stbtn" aria-label="Стиль оформления">🎨</button><div class="stm" id="stm"></div></header>
+  <header><div><h1>Калькулятор <span>Pro+</span></h1><p>Для дома, стройки и расчётов</p></div><button id="stbtn" aria-label="Стиль оформления">🎨</button><div class="stm" id="stm"></div></header>
   <nav class="tabs" id="tabs"><button class="on" data-v="basic">Обычный</button><button data-v="eng">Инженерный</button><button data-v="home">СтройРасчёт</button><button data-v="conv">Конвертер единиц</button><button data-v="pct">Проценты, скидки, НДС</button><button data-v="date">Даты</button><button data-v="elec">Электрический</button></nav>
   <div class="view" id="home"><div class="chips" id="chips"></div><div class="grid" id="grid"></div><p class="note">Нормы расхода ориентировочные. Точные значения смотрите на упаковке материала.</p></div>
   <div class="view" id="calc"><button class="back" id="back">‹ Все расчёты</button><h2 id="ct"></h2><div class="form" id="form"></div><div id="out"></div></div>
@@ -260,9 +344,11 @@ const C=[
 {n:"Тёплый пол",i:"🔥",g:"Полы",f:"L|Длина комнаты|5|м,W|Ширина комнаты|4|м,k|Свободный пол|70|%,w|Мощность мата|150|Вт/м²",t:"Мат укладывают только на свободную от мебели площадь.",c:v=>{const a=v.L*v.W*v.k/100;return[["Площадь обогрева",a,"м²"],["Мощность",a*v.w,"Вт"],["Ток при 230 В",a*v.w/230,"А"]]}},
 {n:"Лестница",i:"🪜",g:"Прочее",f:"H|Высота подъёма|2.8|м,s|Высота ступени|17|см,d|Глубина ступени|27|см",t:"Удобная лестница: 2 × высота + глубина около 60–64 см.",c:v=>{const n=Math.round(v.H*100/v.s);if(n<1)throw 0;const h=v.H*100/n;return[["Ступеней",n,"шт"],["Точная высота ступени",h,"см"],["Длина марша",(n-1)*v.d/100,"м"],["Удобство (2h+d)",2*h+v.d,"см"]]}}
 ];
+const IMG={"Ламинат, паркет, кварцвинил":"laminate","Плитка":"tile","Плиточный клей":"glue","Затирка для швов":"grout","Плинтус":"plinth","Краска":"paint","Обои":"wallpaper","Штукатурка":"plaster"};
+const GI={"Полы":"▤","Стены":"▦","Основание":"▣","Прочее":"◈"};
 let grp="Все",cur=null;
 function home(){q("#chips").innerHTML=G.map(g=>`<button class="${g===grp?"on":""}" data-g="${g}">${g}</button>`).join("");
- q("#grid").innerHTML=C.map((c,k)=>[c,k]).filter(([c])=>grp==="Все"||c.g===grp).map(([c,k])=>`<button class="card" data-k="${k}" style="--g:${GC[c.g]}"><span class="ic">${c.i}</span><b>${c.n}</b><small>${c.g}</small></button>`).join("")}
+ q("#grid").innerHTML=C.map((c,k)=>[c,k]).filter(([c])=>grp==="Все"||c.g===grp).map(([c,k])=>`<button class="card" data-k="${k}" style="--g:${GC[c.g]}"><span class="ic">${IMG[c.n]?`<img src="img/${IMG[c.n]}.png" alt="">`:c.i}</span><b>${c.n}</b><small><i>${GI[c.g]}</i>${c.g}<em>›</em></small></button>`).join("")}
 function view(id){["basic","home","calc","eng","conv","pct","date","elec"].forEach(x=>q("#"+x).classList.toggle("on",x===id));document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v===(id==="calc"?"home":id)));scrollTo(0,0)}
 function openC(k){cur=C[k];q("#ct").textContent=cur.n;
  q("#form").innerHTML=cur.f.split(",").map(s=>{const[id,l,d,u]=s.split("|");return `<label><span>${l}</span>`+(d.includes("=")?`<select id="i_${id}">${d.split(";").map(o=>{const[a,b]=o.split("=");return `<option value="${b}">${a}</option>`}).join("")}</select>`:`<div><input id="i_${id}" type="number" inputmode="decimal" step="any" value="${d}"><em>${u}</em></div>`)+`</label>`}).join("");
@@ -391,8 +477,8 @@ function convGo(){const x=parseFloat(q("#cv").value),f=q("#cf").value,t=q("#cto"
 q("#conv").addEventListener("input",convGo);
 q("#conv").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(b){uc=b.dataset.c;convDraw()}});
 convDraw();
-const STY=[["glass","Стекло и неон"],["blueprint","Чертёж"],["minimal","Светлый минимализм"]];
-function bars(){if(!(window.Android&&Android.bars))return;const k=document.documentElement.dataset.style,dk=matchMedia("(prefers-color-scheme: dark)").matches;const m={glass:["#070B1A",0],minimal:["#F6F7F9",1],blueprint:dk?["#0C1F3A",0]:["#EEF2F6",1]}[k]||["#070B1A",0];Android.bars(m[0],!!m[1])}
+const STY=[["glass","Тёмное стекло"],["minimal","Светлое стекло"],["blueprint","Чертёж"]];
+function bars(){if(!(window.Android&&Android.bars))return;const k=document.documentElement.dataset.style,dk=matchMedia("(prefers-color-scheme: dark)").matches;const m={glass:["#27476C",0],minimal:["#F2F6FD",1],blueprint:dk?["#0C1F3A",0]:["#EEF2F6",1]}[k]||["#070B1A",0];Android.bars(m[0],!!m[1])}
 function drawSt(){const k=document.documentElement.dataset.style;let h=STY.map(([id,n])=>`<button data-s="${id}" class="${id===k?"on":""}">${n}</button>`).join("");
  if(window.Android&&Android.icon){const ic=Android.icon();h+='<div class="stl">Иконка приложения</div>'+[["neon","Неон"],["3d","3D"],["keys","Клавиши"],["glass","Стекло"]].map(([id,n])=>`<button data-i="${id}" class="${id===ic?"on":""}">${n}</button>`).join("")}
  q("#stm").innerHTML=h}
