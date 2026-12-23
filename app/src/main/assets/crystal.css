@@ -1,0 +1,60 @@
+.gem{display:none}
+.stm{max-height:calc(100vh - 112px);overflow-y:auto;max-width:90vw}
+html[data-style="crystalNight"]{
+  color-scheme:dark;--bg:#09172f;--text:#f4fbff;--sub:#bdd1ec;--acc:#75f4ff;
+  --face:#203c60;--deep:#0b213f;--rim:#91dbff85;--flare:#4488db66;--violet:#8260ff55;--danger:#ffacb4
+}
+html[data-style="crystalDay"]{
+  color-scheme:light;--bg:#e6f3ff;--text:#102c50;--sub:#415b7b;--acc:#0059a4;
+  --face:#f6fcff;--deep:#cde4fa;--rim:#fff;--flare:#48baff55;--violet:#9780ff44;--danger:#b02445
+}
+html[data-style^="crystal"]{
+  --line:var(--rim);--ink:var(--text);--key:var(--deep);--card:var(--face);
+  --shine:linear-gradient(151deg,#ffffff38,transparent 32%,#ffffff0d 48%,transparent 49%),
+    linear-gradient(113deg,transparent 68%,#bcfaff18 69%,transparent 82%);
+  --lift:inset 0 1px 1px #fff9,inset 2px 0 4px #bdefff42,inset 0 -3px 4px #164f9166,
+    0 2px 0 #12376880,0 6px 10px #02183a30
+}
+[data-style^="crystal"] body{
+  background:radial-gradient(ellipse at 0 15%,var(--flare),transparent 55%),
+    radial-gradient(ellipse at 100% 72%,var(--violet),transparent 56%),var(--bg);
+  background-attachment:fixed
+}
+[data-style^="crystal"] body::before,[data-style^="crystal"] header::after,[data-style^="crystal"] h1::before,[data-style^="crystal"] .tape::before,[data-style^="crystal"] .tape::after{content:none}
+[data-style^="crystal"] header{padding-bottom:0}
+[data-style^="crystal"] h1 span{color:var(--acc)}
+[data-style^="crystal"] .tabs{background:transparent;backdrop-filter:blur(16px)}
+html[data-style^="crystal"] #stbtn,html[data-style^="crystal"] :is(button,.form,.display,.tape){
+  background:var(--shine),linear-gradient(160deg,var(--face),var(--deep));
+  color:var(--text);border:1px solid var(--rim);border-radius:15px;box-shadow:var(--lift);
+  transform:none
+}
+[data-style^="crystal"] .stm button{margin:4px 0}
+html[data-style^="crystal"] :is(button.on,.pad .eq){
+  background:var(--shine),linear-gradient(145deg,#affff8,#4ae2ff 50%,#599fff);
+  color:#072849;border-color:#ddffff
+}
+html[data-style^="crystal"] .pad .op{background:var(--shine),linear-gradient(145deg,#5463d4,#2545a6);color:white}
+html[data-style^="crystal"] .pad .fn{color:var(--acc)}
+html[data-style^="crystal"] .pad .clr{color:var(--danger)}
+html[data-style^="crystal"] button:active{transform:translateY(2px);box-shadow:inset 0 3px 8px #08205255}
+html[data-style^="crystal"] :is(.display,.tape){
+  background:var(--shine),radial-gradient(ellipse at right bottom,var(--flare),transparent 70%),var(--deep);
+  border-radius:21px;padding:14px 16px;box-shadow:inset 0 5px 14px #001c4638,inset 0 -2px 3px #abffff88,0 1px 1px #fff8
+}
+[data-style^="crystal"] :is(.display .hist,.expr){color:var(--sub)}
+[data-style^="crystal"] :is(.display .res,.big){color:var(--acc);overflow-wrap:anywhere}
+[data-style^="crystal"] .display .res.err{color:var(--danger)}
+[data-style^="crystal"] .form :is(input,select){
+  background:linear-gradient(170deg,var(--deep),var(--face));box-shadow:inset 0 3px 5px #051f4933,0 1px 1px #fff8
+}
+[data-style^="crystal"] .form label{flex-wrap:wrap;gap:6px}
+[data-style^="crystal"] .form label>:last-child{margin-left:auto;max-width:100%}
+[data-style^="crystal"] .card .ic{display:none}
+[data-style^="crystal"] .gem{display:block;width:100%;height:84px;filter:drop-shadow(0 6px 4px #062e6166)}
+[data-style^="crystal"] .grid{grid-template-columns:repeat(2,minmax(0,1fr));overflow-wrap:anywhere}
+@media(max-height:650px){
+  [data-style^="crystal"] header p{display:none}
+  [data-style^="crystal"] body.fit .app{height:auto}
+  [data-style^="crystal"] .pad{gap:6px}
+}

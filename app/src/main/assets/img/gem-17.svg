@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs><linearGradient id="glass" x2=".7" y2="1">
+<stop stop-color="#fff"/><stop offset=".25" stop-color="#60ffff"/><stop offset=".65" stop-color="#007ebf"/><stop offset="1" stop-color="#122766"/></linearGradient></defs>
+<path fill="url(#glass)" stroke="#dfffff" d="M50 2L92 24V72L50 98L8 72V24Z"/>
+<path fill="#fff" opacity=".38" d="M8 24L50 2L92 24L50 16Z M8 24L19 32L19 67L8 72Z"/>
+<path fill="#60ffff" opacity=".66" d="M19 67L50 84L81 67L50 98Z M81 32L92 24V72L81 67Z"/>
+<path fill="#082466" fill-opacity=".36" stroke="#fff" stroke-opacity=".6" d="M50 16L81 32V67L50 84L19 67V32Z"/>
+<path fill="#fff" opacity=".2" d="M19 32L50 16L81 32L19 57Z"/>
+<g fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="4">
+<path transform="translate(0 2)" stroke="#102954" d="M29 65H62Q76 65 66 54H36Q22 54 34 43H70M38 35V27M50 35V27M62 35V27"/>
+<path stroke="white" d="M29 65H62Q76 65 66 54H36Q22 54 34 43H70M38 35V27M50 35V27M62 35V27"/></g></svg>
